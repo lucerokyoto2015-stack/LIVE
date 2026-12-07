@@ -158,7 +158,20 @@
       gap: 14px;
     }
 
-    /* 試合スイッチャー */
+    /* 同時開催試合スイッチャー */
+    .switcher-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .switcher-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding-left: 2px;
+    }
+
     .match-switcher {
       display: flex;
       gap: 8px;
@@ -170,12 +183,20 @@
       flex: 0 0 auto;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 13px;
+      border-radius: 12px;
+      padding: 8px 13px;
       font-size: 12px;
       color: var(--text);
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       white-space: nowrap;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .match-chip:hover {
+      border-color: #4b5563;
     }
 
     .match-chip.selected {
@@ -185,7 +206,26 @@
       font-weight: 700;
     }
 
-    /* メインスコアボード（画像イメージ準拠） */
+    .chip-cat {
+      background: var(--gold);
+      color: #111317;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .chip-status {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .chip-status.live {
+      color: var(--live);
+      font-weight: 800;
+    }
+
+    /* メインスコアボード */
     .scoreboard-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -291,7 +331,7 @@
       margin-top: 2px;
     }
 
-    /* スコアボード下部のハイライト行（画像のような得点・カード対比） */
+    /* スコアボード下部のハイライト行 */
     .highlights-strip {
       border-top: 1px solid var(--border);
       padding: 12px 20px;
@@ -343,6 +383,27 @@
     .period-bar strong {
       color: var(--text);
       font-variant-numeric: tabular-nums;
+    }
+
+    /* 進行中試合がないときの案内カード */
+    .no-match-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .no-match-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .no-match-sub {
+      font-size: 12px;
     }
 
     /* タブカード */
@@ -591,11 +652,20 @@
   <main class="container">
     <div id="errorBanner" class="error-banner"></div>
 
-    <!-- 複数試合がある場合の切替バー -->
-    <div id="matchSwitcher" class="match-switcher" style="display:none;"></div>
+    <!-- 同時開催試合の選択バー（2試合以上あるときに表示） -->
+    <div id="switcherWrap" class="switcher-wrap" style="display:none;">
+      <div class="switcher-label">進行中・本日の試合を選択</div>
+      <div id="matchSwitcher" class="match-switcher"></div>
+    </div>
+
+    <!-- 対象試合がない場合の表示 -->
+    <section id="noMatchCard" class="no-match-card" style="display:none;">
+      <div class="no-match-title">現在進行中・本日予定の試合はありません</div>
+      <div class="no-match-sub">試合が開始されると自動的にスコア速報が表示されます（終了した試合は翌日0時に自動で非表示になります）。</div>
+    </section>
 
     <!-- メインスコアボード -->
-    <section class="scoreboard-card">
+    <section id="scoreboardCard" class="scoreboard-card">
       <div class="match-meta-bar">
         <div class="match-meta-left">
           <span id="tournamentLabel">大会名</span>
@@ -629,7 +699,7 @@
         </div>
       </div>
 
-      <!-- 画像イメージの得点・カードサマリー行 -->
+      <!-- 得点・カードサマリー行 -->
       <div id="highlightsStrip" class="highlights-strip" style="display:none;">
         <div id="hlHome" class="hl-home"></div>
         <div id="hlIcons" class="hl-center"></div>
@@ -645,7 +715,7 @@
     </section>
 
     <!-- 試合経過 / 出場メンバータブ -->
-    <section class="tab-card">
+    <section id="tabCard" class="tab-card">
       <div class="tabs-nav" role="tablist">
         <button id="tabTimelineBtn" class="tab-btn active" type="button" role="tab" aria-selected="true">
           試合経過（タイムライン）
@@ -673,7 +743,6 @@
     /**
      * =========================================================
      * 設定：デプロイ済みの GAS Webアプリ URL を貼り付けてください
-     * URLクエリ ?prepId=... または ?matchId=... でも特定試合を指定可能
      * =========================================================
      */
     const GAS_WEB_APP_URL = 'YOUR_GAS_WEB_APP_URL_HERE';
@@ -685,7 +754,7 @@
       activeTab: 'timeline',
       selectedMatchId: '',
       selectedPrepId: '',
-      matchesList: [],
+      activeMatches: [],
       currentMatch: null
     };
 
@@ -699,6 +768,45 @@
         .replace(/</g, '<')
         .replace(/>/g, '>')
         .replace(/"/g, '"');
+    }
+
+    /**
+     * 日本時間（Asia/Tokyo）の本日日付 YYYY/MM/DD を取得
+     */
+    function getTodayJstYmd_() {
+      const formatter = new Intl.DateTimeFormat('ja-JP', {
+        timeZone: 'Asia/Tokyo',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      });
+      return formatter.format(new Date()); // "YYYY/MM/DD"
+    }
+
+    function normalizeDateYmd_(val) {
+      const s = String(val || '').trim();
+      const m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+      if (!m) return '';
+      return `${m[1]}/${m[2].padStart(2, '0')}/${m[3].padStart(2, '0')}`;
+    }
+
+    /**
+     * 表示許可判定：
+     * - 進行中（H1/HT/H2/ET1/ET2/PK）は常に表示
+     * - 試合前（PRE）または試合終了（FT）は「試合日が今日（JST）」の場合のみ表示
+     *   （＝終了した試合は日付が変わると自動的に非表示）
+     */
+    function isVisibleActiveMatch_(m) {
+      if (!m) return false;
+      const stage = String(m.flowStage || 'PRE').toUpperCase();
+      const isOngoing = ['H1', 'HT', 'H2', 'ET1', 'ET2', 'PK'].indexOf(stage) >= 0;
+      if (isOngoing) return true;
+
+      const matchYmd = normalizeDateYmd_(m.matchDate);
+      const todayYmd = getTodayJstYmd_();
+      if (!matchYmd) return false;
+
+      return matchYmd === todayYmd;
     }
 
     function setSyncState_(mode, text) {
@@ -744,6 +852,15 @@
       return await res.json();
     }
 
+    function setEmptyMode_(isEmpty) {
+      document.getElementById('noMatchCard').style.display = isEmpty ? 'block' : 'none';
+      document.getElementById('scoreboardCard').style.display = isEmpty ? 'none' : 'block';
+      document.getElementById('tabCard').style.display = isEmpty ? 'none' : 'block';
+      if (isEmpty) {
+        document.getElementById('switcherWrap').style.display = 'none';
+      }
+    }
+
     async function pollLiveData() {
       if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.indexOf('YOUR_GAS_WEB_APP_URL') === 0) {
         showError_('GAS_WEB_APP_URL が未設定です。HTML内の定数をデプロイ済みURLに書き換えてください。');
@@ -756,24 +873,54 @@
         setSyncState_('live', '更新中...');
 
         const listRes = await fetchJson_(`${GAS_WEB_APP_URL}?action=getLiveMatches`);
-        if (listRes && listRes.ok && Array.isArray(listRes.matches)) {
-          state.matchesList = listRes.matches;
-          renderMatchSwitcher_();
-          if (!state.selectedMatchId && !state.selectedPrepId && state.matchesList.length > 0) {
-            state.selectedMatchId = state.matchesList[0].matchId;
-          }
+        const rawMatches = (listRes && listRes.ok && Array.isArray(listRes.matches)) ? listRes.matches : [];
+
+        // 進行中または当日の試合のみ抽出（進行中を先頭に優先表示）
+        const visibleMatches = rawMatches.filter(isVisibleActiveMatch_).sort((a, b) => {
+          const aLive = getStageInfo_(a).isLive ? 0 : 1;
+          const bLive = getStageInfo_(b).isLive ? 0 : 1;
+          if (aLive !== bLive) return aLive - bLive;
+          return String(a.teamCategory || '').localeCompare(String(b.teamCategory || ''), 'ja');
+        });
+
+        state.activeMatches = visibleMatches;
+
+        if (visibleMatches.length === 0) {
+          state.currentMatch = null;
+          state.selectedMatchId = '';
+          state.selectedPrepId = '';
+          setEmptyMode_(true);
+          const nowTime = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          setSyncState_('idle', `最終更新 ${nowTime}`);
+          return;
         }
+
+        setEmptyMode_(false);
+
+        // 選択中の試合が有効リストに含まれているか確認し、なければ先頭を自動選択
+        const stillValid = visibleMatches.some(item =>
+          (state.selectedMatchId && item.matchId === state.selectedMatchId) ||
+          (state.selectedPrepId && item.prepId === state.selectedPrepId)
+        );
+        if (!stillValid) {
+          state.selectedMatchId = visibleMatches[0].matchId;
+          state.selectedPrepId = '';
+        }
+
+        renderMatchSwitcher_();
 
         const q = new URLSearchParams({ action: 'getLiveMatch', noCache: '1' });
         if (state.selectedMatchId) q.set('matchId', state.selectedMatchId);
         if (state.selectedPrepId) q.set('prepId', state.selectedPrepId);
 
         const detailRes = await fetchJson_(`${GAS_WEB_APP_URL}?${q.toString()}`);
-        if (detailRes && detailRes.ok) {
-          state.currentMatch = detailRes.match || null;
+        if (detailRes && detailRes.ok && detailRes.match && isVisibleActiveMatch_(detailRes.match)) {
+          state.currentMatch = detailRes.match;
           renderScoreboard_(state.currentMatch);
           renderTimeline_(state.currentMatch);
           renderPlayers_(state.currentMatch);
+        } else {
+          setEmptyMode_(true);
         }
 
         const nowTime = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -786,17 +933,29 @@
     }
 
     function renderMatchSwitcher_() {
+      const wrap = document.getElementById('switcherWrap');
       const box = document.getElementById('matchSwitcher');
-      if (!state.matchesList || state.matchesList.length <= 1) {
-        box.style.display = 'none';
+      if (!state.activeMatches || state.activeMatches.length <= 1) {
+        wrap.style.display = 'none';
         return;
       }
-      box.style.display = 'flex';
-      box.innerHTML = state.matchesList.map(item => {
-        const selected = item.matchId === state.selectedMatchId;
+
+      wrap.style.display = 'flex';
+      box.innerHTML = state.activeMatches.map(item => {
+        const selected = (state.selectedMatchId && item.matchId === state.selectedMatchId) ||
+                         (state.selectedPrepId && item.prepId === state.selectedPrepId);
         const st = getStageInfo_(item);
-        const label = `${item.teamCategory || ''} vs ${item.opponent || '対戦相手'} (${item.scoreFor}-${item.scoreAgainst}) [${st.label}]`;
-        return `<button type="button" class="match-chip ${selected ? 'selected' : ''}" data-match-id="${escapeHtml_(item.matchId)}">${escapeHtml_(label.trim())}</button>`;
+        const cat = item.teamCategory || '試合';
+        const opp = item.opponent || '対戦相手';
+        const score = `${Number(item.scoreFor || 0)} - ${Number(item.scoreAgainst || 0)}`;
+
+        return `
+          <button type="button" class="match-chip ${selected ? 'selected' : ''}" data-match-id="${escapeHtml_(item.matchId)}">
+            <span class="chip-cat">${escapeHtml_(cat)}</span>
+            <span>vs ${escapeHtml_(opp)} (${escapeHtml_(score)})</span>
+            <span class="chip-status ${st.isLive ? 'live' : ''}">${escapeHtml_(st.label)}</span>
+          </button>
+        `;
       }).join('');
 
       box.querySelectorAll('.match-chip').forEach(btn => {
