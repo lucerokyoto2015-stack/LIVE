@@ -6,25 +6,22 @@
   <title>試合速報 LIVE | LUCERO KYOTO</title>
   <style>
     :root {
-      --bg: #eef2f6;
-      --surface: #ffffff;
-      --surface-subtle: #f5f8fc;
+      --bg: #121316;
+      --surface: #1b1c20;
+      --surface-2: #24262c;
+      --border: #2f323b;
+      --text: #e8eaed;
+      --text-muted: #9aa0a6;
       --navy: #0f2342;
-      --navy-2: #163666;
-      --primary: #16488a;
-      --primary-soft: #e6effa;
-      --gold: #c88a0b;
-      --gold-bright: #eab308;
-      --gold-soft: #fef7e6;
-      --text: #101828;
-      --text-muted: #526071;
-      --border: #d6dfe9;
-      --live: #d92d20;
-      --live-soft: #fef3f2;
-      --win: #0f7647;
-      --win-soft: #e7f6ee;
+      --blue: #2563eb;
+      --blue-soft: rgba(37, 99, 235, 0.16);
+      --gold: #eab308;
+      --gold-soft: rgba(234, 179, 8, 0.15);
+      --live: #f25c54;
+      --live-soft: rgba(242, 92, 84, 0.16);
+      --win: #34d399;
+      --win-soft: rgba(52, 211, 153, 0.15);
       --radius: 14px;
-      --shadow: 0 2px 6px rgba(15, 35, 66, 0.08), 0 1px 2px rgba(15, 35, 66, 0.05);
     }
 
     * {
@@ -41,19 +38,19 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* トップバー（ルセーロネイビー＋ゴールドライン） */
+    /* トップバー */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: linear-gradient(90deg, var(--navy) 0%, var(--navy-2) 100%);
-      color: #ffffff;
-      border-bottom: 3px solid var(--gold-bright);
+      background: rgba(27, 28, 32, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
       padding: 10px 16px;
     }
 
     .topbar-inner {
-      max-width: 920px;
+      max-width: 900px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -75,22 +72,22 @@
       font-weight: 800;
       font-size: 15px;
       letter-spacing: 0.04em;
+      color: #ffffff;
     }
 
     .brand-badge {
-      background: var(--gold-bright);
-      color: var(--navy);
+      background: var(--gold);
+      color: #111317;
       font-size: 10px;
       padding: 2px 8px;
       border-radius: 999px;
       font-weight: 800;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
     }
 
     .brand-credo {
       font-size: 10px;
-      color: rgba(255, 255, 255, 0.78);
-      letter-spacing: 0.02em;
+      color: var(--text-muted);
     }
 
     .sync-controls {
@@ -104,23 +101,23 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
       border-radius: 999px;
       padding: 4px 10px;
       font-size: 12px;
-      color: #ffffff;
+      color: var(--text);
     }
 
     .dot-pulse {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #4ade80;
+      background: var(--win);
     }
 
     .dot-pulse.live {
-      background: #ff6b6b;
+      background: var(--live);
       animation: pulse 1.4s infinite;
     }
 
@@ -130,9 +127,9 @@
     }
 
     .btn {
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      background: rgba(255, 255, 255, 0.1);
-      color: #ffffff;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
       font-size: 12px;
       font-weight: 700;
       padding: 5px 12px;
@@ -142,18 +139,18 @@
     }
 
     .btn:hover {
-      background: rgba(255, 255, 255, 0.2);
+      background: #2d3038;
     }
 
     .btn.active {
-      background: var(--gold-bright);
-      border-color: var(--gold-bright);
-      color: var(--navy);
+      background: var(--blue-soft);
+      border-color: #3b82f6;
+      color: #93c5fd;
     }
 
     /* コンテナ */
     .container {
-      max-width: 920px;
+      max-width: 900px;
       margin: 16px auto 48px;
       padding: 0 14px;
       display: flex;
@@ -167,7 +164,6 @@
       gap: 8px;
       overflow-x: auto;
       padding-bottom: 4px;
-      scrollbar-width: thin;
     }
 
     .match-chip {
@@ -179,26 +175,21 @@
       font-size: 12px;
       color: var(--text);
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
       white-space: nowrap;
-      box-shadow: 0 1px 2px rgba(15, 35, 66, 0.04);
     }
 
     .match-chip.selected {
-      background: var(--navy);
-      border-color: var(--navy);
+      background: var(--blue-soft);
+      border-color: #60a5fa;
       color: #ffffff;
       font-weight: 700;
     }
 
-    /* メインスコアボードカード */
+    /* メインスコアボード（画像イメージ準拠） */
     .scoreboard-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      box-shadow: var(--shadow);
       overflow: hidden;
     }
 
@@ -207,9 +198,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 10px 18px;
-      background: var(--surface-subtle);
-      border-bottom: 1px solid var(--border);
+      padding: 12px 20px 6px;
       font-size: 12px;
       color: var(--text-muted);
       flex-wrap: wrap;
@@ -218,46 +207,35 @@
     .match-meta-left {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       font-weight: 600;
-      color: var(--navy);
+      color: #b4c2d4;
     }
 
-    .status-badge {
+    .status-right {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 2px 10px;
+      gap: 8px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .live-pill {
+      background: var(--live-soft);
+      color: var(--live);
+      border: 1px solid rgba(242, 92, 84, 0.35);
+      padding: 1px 8px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 800;
-      letter-spacing: 0.03em;
-    }
-
-    .status-badge.is-live {
-      background: var(--live-soft);
-      color: var(--live);
-      border: 1px solid #fecdca;
-    }
-
-    .status-badge.is-ft {
-      background: var(--primary-soft);
-      color: var(--navy);
-    }
-
-    .status-badge.is-pre {
-      background: var(--gold-soft);
-      color: #926204;
-      border: 1px solid #f6df9e;
     }
 
     .score-stage {
-      padding: 24px 18px 20px;
+      padding: 16px 20px 20px;
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      gap: 12px;
-      background: radial-gradient(circle at top center, rgba(22, 72, 138, 0.05), transparent 70%);
+      gap: 14px;
     }
 
     .team-box {
@@ -265,115 +243,105 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 6px;
       min-width: 0;
     }
 
-    .team-crest {
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--navy) 0%, var(--primary) 100%);
-      color: var(--gold-bright);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 13px;
-      letter-spacing: 0.04em;
-      border: 2px solid var(--gold-bright);
-      box-shadow: 0 2px 6px rgba(15, 35, 66, 0.16);
-    }
-
-    .team-crest.opp {
-      background: #f1f4f8;
-      color: #344054;
-      border: 2px solid #cbd5e1;
-      box-shadow: none;
-    }
-
     .team-name {
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 800;
-      color: var(--navy);
+      color: #ffffff;
       word-break: break-word;
     }
 
-    .team-name.opp-name {
-      color: var(--text);
-    }
-
-    .team-sub {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
+    .team-name.home-accent {
+      color: #f8fafc;
+      border-bottom: 2px solid var(--gold);
+      padding-bottom: 2px;
     }
 
     .score-center {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
-      padding: 0 8px;
+      gap: 2px;
+      padding: 0 6px;
     }
 
     .score-main {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 38px;
-      font-weight: 800;
+      gap: 14px;
+      font-size: 36px;
+      font-weight: 700;
       line-height: 1.1;
-      color: var(--navy);
+      color: #ffffff;
       font-variant-numeric: tabular-nums;
     }
 
     .score-dash {
-      color: var(--gold);
-      font-size: 24px;
-      font-weight: 700;
-    }
-
-    .clock-text {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--live);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .clock-text.done {
       color: var(--text-muted);
+      font-size: 22px;
+      font-weight: 500;
     }
 
     .pk-line {
-      font-size: 12px;
-      color: var(--primary);
+      font-size: 11px;
+      color: var(--gold);
       font-weight: 700;
+      margin-top: 2px;
     }
 
-    /* ピリオド別スコアバー */
-    .period-strip {
+    /* スコアボード下部のハイライト行（画像のような得点・カード対比） */
+    .highlights-strip {
       border-top: 1px solid var(--border);
-      padding: 10px 18px;
+      padding: 12px 20px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      align-items: start;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.015);
+    }
+
+    .hl-home {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .hl-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 0 6px;
+      font-size: 13px;
+    }
+
+    .hl-away {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .period-bar {
+      border-top: 1px solid var(--border);
+      padding: 8px 20px;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 18px;
       flex-wrap: wrap;
-      font-size: 12px;
-      background: var(--surface-subtle);
-    }
-
-    .period-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      font-size: 11px;
       color: var(--text-muted);
+      background: var(--surface-2);
     }
 
-    .period-item strong {
-      color: var(--navy);
+    .period-bar strong {
+      color: var(--text);
       font-variant-numeric: tabular-nums;
     }
 
@@ -382,19 +350,18 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      box-shadow: var(--shadow);
       overflow: hidden;
     }
 
     .tabs-nav {
       display: flex;
       border-bottom: 1px solid var(--border);
-      background: var(--surface-subtle);
+      background: var(--surface-2);
     }
 
     .tab-btn {
       flex: 1;
-      padding: 13px 12px;
+      padding: 12px;
       border: none;
       background: transparent;
       font-size: 13px;
@@ -406,12 +373,11 @@
     }
 
     .tab-btn:hover {
-      background: rgba(22, 72, 138, 0.04);
-      color: var(--navy);
+      color: var(--text);
     }
 
     .tab-btn.active {
-      color: var(--navy);
+      color: #ffffff;
       background: var(--surface);
     }
 
@@ -421,47 +387,47 @@
       left: 0;
       right: 0;
       bottom: 0;
-      height: 3px;
-      background: linear-gradient(90deg, var(--primary), var(--gold-bright));
+      height: 2px;
+      background: linear-gradient(90deg, #60a5fa, var(--gold));
     }
 
     .tab-panel {
-      padding: 16px 18px;
+      padding: 16px 20px;
     }
 
     /* タイムライン */
     .timeline-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
 
     .event-row {
       display: grid;
-      grid-template-columns: 56px 1fr auto;
+      grid-template-columns: 54px 1fr auto;
       align-items: center;
       gap: 12px;
-      padding: 10px 12px;
+      padding: 9px 12px;
       border-radius: 10px;
-      background: var(--surface-subtle);
-      border: 1px solid #e2e8f0;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
       font-size: 13px;
     }
 
     .event-min {
       font-weight: 800;
-      color: #ffffff;
-      background: var(--navy);
+      color: #93c5fd;
+      background: var(--blue-soft);
       font-variant-numeric: tabular-nums;
       text-align: center;
-      padding: 4px 6px;
+      padding: 3px 6px;
       border-radius: 6px;
       font-size: 12px;
     }
 
     .event-min.opp {
-      color: #344054;
-      background: #e4e7ec;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.06);
     }
 
     .event-main {
@@ -476,7 +442,7 @@
     }
 
     .event-sub {
-      font-size: 12px;
+      font-size: 11px;
       color: var(--text-muted);
     }
 
@@ -491,36 +457,31 @@
     .tag-goal {
       background: var(--win-soft);
       color: var(--win);
-      border: 1px solid #a6f4c5;
     }
 
     .tag-sub {
-      background: var(--primary-soft);
-      color: var(--primary);
-      border: 1px solid #c5daf7;
+      background: var(--blue-soft);
+      color: #93c5fd;
     }
 
     .tag-card {
       background: var(--gold-soft);
-      color: #926204;
-      border: 1px solid #f6df9e;
+      color: var(--gold);
     }
 
     .tag-red {
       background: var(--live-soft);
       color: var(--live);
-      border: 1px solid #fecdca;
     }
 
     /* 選手一覧テーブル */
     .section-label {
       font-size: 12px;
       font-weight: 800;
-      color: var(--navy);
-      letter-spacing: 0.04em;
+      color: #e2e8f0;
       margin: 14px 0 8px;
       padding-left: 8px;
-      border-left: 3px solid var(--gold-bright);
+      border-left: 3px solid var(--gold);
     }
 
     .section-label:first-child {
@@ -540,16 +501,16 @@
     table.player-table th,
     table.player-table td {
       padding: 9px 8px;
-      border-bottom: 1px solid #eaecf0;
+      border-bottom: 1px solid var(--border);
       text-align: left;
       white-space: nowrap;
     }
 
     table.player-table th {
       font-size: 11px;
-      color: var(--navy);
+      color: var(--text-muted);
       font-weight: 700;
-      background: var(--surface-subtle);
+      background: var(--surface-2);
     }
 
     table.player-table td.num,
@@ -564,27 +525,27 @@
       font-weight: 700;
       padding: 1px 7px;
       border-radius: 999px;
-      background: var(--navy);
-      color: var(--gold-bright);
+      background: var(--gold-soft);
+      color: var(--gold);
       margin-left: 4px;
     }
 
     .role-pill.bench {
-      background: #eef2f6;
+      background: rgba(255, 255, 255, 0.06);
       color: var(--text-muted);
     }
 
     .empty-state {
       text-align: center;
-      padding: 32px 16px;
+      padding: 28px 14px;
       color: var(--text-muted);
       font-size: 13px;
     }
 
     .error-banner {
       background: var(--live-soft);
-      color: var(--live);
-      border: 1px solid #fecdca;
+      color: #fca5a5;
+      border: 1px solid rgba(242, 92, 84, 0.4);
       border-radius: 10px;
       padding: 10px 14px;
       font-size: 12px;
@@ -594,13 +555,13 @@
     @media (max-width: 600px) {
       .score-main {
         font-size: 30px;
+        gap: 10px;
       }
       .team-name {
-        font-size: 14px;
+        font-size: 15px;
       }
-      .team-crest {
-        width: 42px;
-        height: 42px;
+      .highlights-strip {
+        padding: 10px 14px;
         font-size: 11px;
       }
     }
@@ -612,7 +573,7 @@
       <div class="brand-group">
         <div class="brand">
           <span>LUCERO KYOTO</span>
-          <span class="brand-badge">MATCH LIVE</span>
+          <span class="brand-badge">LIVE</span>
         </div>
         <div class="brand-credo">Brillamos como las Estrellas — ひとりひとりが星々のように輝く</div>
       </div>
@@ -637,21 +598,21 @@
     <section class="scoreboard-card">
       <div class="match-meta-bar">
         <div class="match-meta-left">
-          <span id="statusBadge" class="status-badge is-pre">待機中</span>
           <span id="tournamentLabel">大会名</span>
-          <span>・</span>
-          <span id="categoryLabel">U13</span>
+          <span id="dateSep">・</span>
+          <span id="dateLabel">----/--/--</span>
+          <span id="catSep">・</span>
+          <span id="categoryLabel"></span>
         </div>
-        <div>
-          <span id="dateVenueLabel">----/--/--</span>
+        <div class="status-right">
+          <span id="liveBadge" class="live-pill" style="display:none;">LIVE</span>
+          <span id="statusText">試合前</span>
         </div>
       </div>
 
       <div class="score-stage">
         <div class="team-box">
-          <div class="team-crest">LCR</div>
-          <div id="homeTeamName" class="team-name">LUCERO KYOTO</div>
-          <div class="team-sub">LUCERO</div>
+          <div id="homeTeamName" class="team-name home-accent">LUCERO KYOTO</div>
         </div>
 
         <div class="score-center">
@@ -660,22 +621,26 @@
             <span class="score-dash">-</span>
             <span id="scoreAway">0</span>
           </div>
-          <div id="clockLabel" class="clock-text done">試合前</div>
           <div id="pkLabel" class="pk-line" style="display:none;"></div>
         </div>
 
         <div class="team-box">
-          <div id="awayCrest" class="team-crest opp">OPP</div>
-          <div id="awayTeamName" class="team-name opp-name">対戦相手</div>
-          <div class="team-sub">OPPONENT</div>
+          <div id="awayTeamName" class="team-name">対戦相手</div>
         </div>
       </div>
 
-      <div id="periodStrip" class="period-strip">
-        <span class="period-item">前半 <strong id="pH1">0 - 0</strong></span>
-        <span class="period-item">後半 <strong id="pH2">0 - 0</strong></span>
-        <span id="pEtWrap" class="period-item" style="display:none;">延長 <strong id="pEt">0 - 0</strong></span>
-        <span id="pPkWrap" class="period-item" style="display:none;">PK <strong id="pPk">0 - 0</strong></span>
+      <!-- 画像イメージの得点・カードサマリー行 -->
+      <div id="highlightsStrip" class="highlights-strip" style="display:none;">
+        <div id="hlHome" class="hl-home"></div>
+        <div id="hlIcons" class="hl-center"></div>
+        <div id="hlAway" class="hl-away"></div>
+      </div>
+
+      <div id="periodBar" class="period-bar">
+        <span>前半 <strong id="pH1">0 - 0</strong></span>
+        <span>後半 <strong id="pH2">0 - 0</strong></span>
+        <span id="pEtWrap" style="display:none;">延長 <strong id="pEt">0 - 0</strong></span>
+        <span id="pPkWrap" style="display:none;">PK <strong id="pPk">0 - 0</strong></span>
       </div>
     </section>
 
@@ -754,36 +719,23 @@
       el.textContent = msg;
     }
 
-    function formatFlowStage_(stage) {
-      const s = String(stage || 'PRE').toUpperCase();
-      const map = {
-        'PRE': { text: '試合前', cls: 'is-pre', isLive: false },
-        'H1': { text: '前半 LIVE', cls: 'is-live', isLive: true },
-        'HT': { text: 'ハーフタイム', cls: 'is-pre', isLive: false },
-        'H2': { text: '後半 LIVE', cls: 'is-live', isLive: true },
-        'ET1': { text: '延長前半 LIVE', cls: 'is-live', isLive: true },
-        'ET2': { text: '延長後半 LIVE', cls: 'is-live', isLive: true },
-        'PK': { text: 'PK戦 LIVE', cls: 'is-live', isLive: true },
-        'FT': { text: '試合終了', cls: 'is-ft', isLive: false }
-      };
-      return map[s] || { text: s, cls: 'is-pre', isLive: false };
-    }
+    function getStageInfo_(m) {
+      const stage = String((m && m.flowStage) || 'PRE').toUpperCase();
+      const sec = Number((m && m.elapsedSeconds) || 0);
+      const curMin = Number((m && m.currentMinute) || 0);
+      const clockStr = sec > 0
+        ? `${Math.floor(sec / 60)}'${String(sec % 60).padStart(2, '0')}"`
+        : (curMin > 0 ? `${curMin}'` : '');
 
-    function formatClock_(m) {
-      if (!m) return '';
-      const stage = String(m.flowStage || 'PRE').toUpperCase();
-      if (stage === 'FT') return '試合終了 (FT)';
-      if (stage === 'HT') return 'ハーフタイム';
-      if (stage === 'PRE') return 'キックオフ前';
-
-      const sec = Number(m.elapsedSeconds || 0);
-      if (sec > 0) {
-        const mins = Math.floor(sec / 60);
-        const remSec = sec % 60;
-        return `${String(mins).padStart(2, '0')}:${String(remSec).padStart(2, '0')}`;
-      }
-      const curMin = Number(m.currentMinute || 0);
-      return curMin > 0 ? `${curMin}'` : '';
+      if (stage === 'FT') return { label: '試合終了', isLive: false };
+      if (stage === 'HT') return { label: 'ハーフタイム', isLive: false };
+      if (stage === 'PRE') return { label: '試合前', isLive: false };
+      if (stage === 'H1') return { label: clockStr ? `前半 ${clockStr}` : '前半', isLive: true };
+      if (stage === 'H2') return { label: clockStr ? `後半 ${clockStr}` : '後半', isLive: true };
+      if (stage === 'ET1') return { label: clockStr ? `延長前 ${clockStr}` : '延長前半', isLive: true };
+      if (stage === 'ET2') return { label: clockStr ? `延長後 ${clockStr}` : '延長後半', isLive: true };
+      if (stage === 'PK') return { label: 'PK戦', isLive: true };
+      return { label: clockStr || stage, isLive: false };
     }
 
     async function fetchJson_(url) {
@@ -825,8 +777,8 @@
         }
 
         const nowTime = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        const isLive = state.currentMatch && formatFlowStage_(state.currentMatch.flowStage).isLive;
-        setSyncState_(isLive ? 'live' : 'idle', `最終更新 ${nowTime}`);
+        const st = getStageInfo_(state.currentMatch);
+        setSyncState_(st.isLive ? 'live' : 'idle', `最終更新 ${nowTime}`);
       } catch (err) {
         setSyncState_('idle', '通信エラー');
         showError_(`速報データの取得に失敗しました: ${err.message || err}`);
@@ -842,8 +794,8 @@
       box.style.display = 'flex';
       box.innerHTML = state.matchesList.map(item => {
         const selected = item.matchId === state.selectedMatchId;
-        const st = formatFlowStage_(item.flowStage);
-        const label = `${item.teamCategory || ''} vs ${item.opponent || '対戦相手'} (${item.scoreFor}-${item.scoreAgainst}) [${st.text}]`;
+        const st = getStageInfo_(item);
+        const label = `${item.teamCategory || ''} vs ${item.opponent || '対戦相手'} (${item.scoreFor}-${item.scoreAgainst}) [${st.label}]`;
         return `<button type="button" class="match-chip ${selected ? 'selected' : ''}" data-match-id="${escapeHtml_(item.matchId)}">${escapeHtml_(label.trim())}</button>`;
       }).join('');
 
@@ -857,43 +809,82 @@
       });
     }
 
+    function renderHighlights_(m) {
+      const strip = document.getElementById('highlightsStrip');
+      const events = (m && Array.isArray(m.events)) ? m.events : [];
+
+      const keyEvents = events.filter(ev => {
+        const t = String(ev.type || '').toLowerCase();
+        return t.indexOf('goal') >= 0 || t.indexOf('得点') >= 0 ||
+               t.indexOf('red') >= 0 || t.indexOf('退場') >= 0 ||
+               t.indexOf('yellow') >= 0 || t.indexOf('警告') >= 0 || t.indexOf('カード') >= 0;
+      });
+
+      if (keyEvents.length === 0) {
+        strip.style.display = 'none';
+        return;
+      }
+
+      const homeLines = [];
+      const awayLines = [];
+      const iconLines = [];
+
+      keyEvents.forEach(ev => {
+        const isOpp = String(ev.team || '').toLowerCase() === 'opp' || String(ev.side || '').toLowerCase() === 'away';
+        const type = String(ev.type || '').toLowerCase();
+        const minStr = ev.minute !== undefined && ev.minute !== '' ? `${ev.minute}'` : '';
+        const nameStr = ev.playerName || ev.name || '';
+        const text = [nameStr, minStr].filter(Boolean).join(' ');
+
+        let icon = '⚽';
+        if (type.indexOf('red') >= 0 || type.indexOf('退場') >= 0) icon = '🟥';
+        else if (type.indexOf('yellow') >= 0 || type.indexOf('警告') >= 0 || type.indexOf('カード') >= 0) icon = '🟨';
+
+        if (isOpp) {
+          awayLines.push(`<div>${escapeHtml_(text)}</div>`);
+        } else {
+          homeLines.push(`<div>${escapeHtml_(text)}</div>`);
+        }
+        iconLines.push(`<div>${icon}</div>`);
+      });
+
+      strip.style.display = 'grid';
+      document.getElementById('hlHome').innerHTML = homeLines.join('');
+      document.getElementById('hlIcons').innerHTML = iconLines.join('');
+      document.getElementById('hlAway').innerHTML = awayLines.join('');
+    }
+
     function renderScoreboard_(m) {
-      const st = formatFlowStage_(m ? m.flowStage : 'PRE');
-      const badge = document.getElementById('statusBadge');
-      badge.textContent = st.text;
-      badge.className = `status-badge ${st.cls}`;
+      const st = getStageInfo_(m);
+      document.getElementById('liveBadge').style.display = st.isLive ? 'inline-block' : 'none';
+      document.getElementById('statusText').textContent = st.label;
 
       document.getElementById('tournamentLabel').textContent = (m && m.tournamentName) || '試合速報';
-      document.getElementById('categoryLabel').textContent = (m && m.teamCategory) || '';
 
       const dateStr = (m && m.matchDate) || '';
-      const venueStr = (m && m.venue) || '';
-      document.getElementById('dateVenueLabel').textContent = [dateStr, venueStr].filter(Boolean).join(' / ') || '----/--/--';
+      document.getElementById('dateSep').style.display = dateStr ? 'inline' : 'none';
+      document.getElementById('dateLabel').textContent = dateStr;
 
-      const oppName = (m && m.opponent) || '対戦相手';
+      const catStr = (m && m.teamCategory) || '';
+      document.getElementById('catSep').style.display = catStr ? 'inline' : 'none';
+      document.getElementById('categoryLabel').textContent = catStr;
+
       document.getElementById('homeTeamName').textContent = 'LUCERO KYOTO';
-      document.getElementById('awayTeamName').textContent = oppName;
-      document.getElementById('awayCrest').textContent = oppName.slice(0, 3).toUpperCase() || 'OPP';
+      document.getElementById('awayTeamName').textContent = (m && m.opponent) || '対戦相手';
 
-      const sFor = Number((m && m.scoreFor) || 0);
-      const sAgainst = Number((m && m.scoreAgainst) || 0);
-      document.getElementById('scoreHome').textContent = sFor;
-      document.getElementById('scoreAway').textContent = sAgainst;
-
-      const clockEl = document.getElementById('clockLabel');
-      clockEl.textContent = formatClock_(m);
-      clockEl.className = 'clock-text' + (st.isLive ? '' : ' done');
+      document.getElementById('scoreHome').textContent = Number((m && m.scoreFor) || 0);
+      document.getElementById('scoreAway').textContent = Number((m && m.scoreAgainst) || 0);
 
       const sc = (m && m.scores) || {};
       document.getElementById('pH1').textContent = `${Number(sc.h1Lucero || 0)} - ${Number(sc.h1Opp || 0)}`;
       document.getElementById('pH2').textContent = `${Number(sc.h2Lucero || 0)} - ${Number(sc.h2Opp || 0)}`;
 
       const hasEt = Number(sc.etLucero || 0) > 0 || Number(sc.etOpp || 0) > 0;
-      document.getElementById('pEtWrap').style.display = hasEt ? 'inline-flex' : 'none';
+      document.getElementById('pEtWrap').style.display = hasEt ? 'inline' : 'none';
       document.getElementById('pEt').textContent = `${Number(sc.etLucero || 0)} - ${Number(sc.etOpp || 0)}`;
 
       const hasPk = Number(sc.pkLucero || 0) > 0 || Number(sc.pkOpp || 0) > 0;
-      document.getElementById('pPkWrap').style.display = hasPk ? 'inline-flex' : 'none';
+      document.getElementById('pPkWrap').style.display = hasPk ? 'inline' : 'none';
       document.getElementById('pPk').textContent = `${Number(sc.pkLucero || 0)} - ${Number(sc.pkOpp || 0)}`;
 
       const pkLabel = document.getElementById('pkLabel');
@@ -903,6 +894,8 @@
       } else {
         pkLabel.style.display = 'none';
       }
+
+      renderHighlights_(m);
     }
 
     function renderTimeline_(m) {
@@ -917,7 +910,7 @@
       events.sort((a, b) => Number(b.minute || 0) - Number(a.minute || 0));
 
       container.innerHTML = events.map(ev => {
-        const min = ev.minute !== undefined ? `${ev.minute}'` : '-';
+        const min = ev.minute !== undefined && ev.minute !== '' ? `${ev.minute}'` : '-';
         const isOpp = String(ev.team || '').toLowerCase() === 'opp' || String(ev.side || '').toLowerCase() === 'away';
         const type = String(ev.type || '').toLowerCase();
 
