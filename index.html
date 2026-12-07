@@ -59,7 +59,9 @@
     .brand-group {
       display: flex;
       flex-direction: column;
-      gap: 1px;
+      gap: 2px;
+      min-width: 0;
+      flex: 1 1 240px;
     }
     .brand {
       display: flex;
@@ -80,14 +82,29 @@
       letter-spacing: 0.04em;
     }
     .brand-credo {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 2px 6px;
       font-size: 10px;
       color: var(--text-muted);
+      line-height: 1.4;
+    }
+    .credo-part {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .credo-sep {
+      flex-shrink: 0;
+      color: var(--text-muted);
+      padding: 0 1px;
     }
     .sync-controls {
       display: flex;
       align-items: center;
       gap: 8px;
       font-size: 12px;
+      flex-wrap: wrap;
     }
     .sync-pill {
       display: inline-flex;
@@ -230,6 +247,7 @@
       gap: 8px;
       font-weight: 700;
       color: var(--text);
+      font-variant-numeric: tabular-nums;
     }
     .live-pill {
       background: var(--live-soft);
@@ -437,14 +455,12 @@
       display: flex;
       flex-direction: column;
       gap: 2px;
+      min-width: 0;
     }
     .event-title {
       font-weight: 700;
       color: var(--text);
-    }
-    .event-sub {
-      font-size: 11px;
-      color: var(--text-muted);
+      overflow-wrap: anywhere;
     }
     .event-tag {
       font-size: 11px;
@@ -564,7 +580,11 @@
           <span>LUCERO KYOTO</span>
           <span class="brand-badge">LIVE</span>
         </div>
-        <div class="brand-credo">Brillamos como las Estrellas — ひとりひとりが星々のように輝く</div>
+        <div class="brand-credo">
+          <span class="credo-part">Brillamos como las Estrellas</span>
+          <span class="credo-sep">-</span>
+          <span class="credo-part">ひとりひとりが星々のように輝く</span>
+        </div>
       </div>
       <div class="sync-controls">
         <div class="sync-pill">
@@ -662,6 +682,8 @@
      */
     const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxqh4MW7BRlnEelB-nyZJq38AE6xdJQ5c3F4Pp0nrsGt1He4jjJsMGCm1mB5D8QqA/exec';
     const POLL_INTERVAL_MS = 5000;
+    const CLOCK_TICK_MS = 250;
+
     const state = {
       autoRefresh: true,
       timerId: null,
@@ -669,8 +691,18 @@
       selectedMatchId: '',
       selectedPrepId: '',
       activeMatches: [],
-      currentMatch: null
+      currentMatch: null,
+      clock: {
+        matchKey: '',
+        stage: 'PRE',
+        prefix: '',
+        isRunning: false,
+        baseSeconds: 0,
+        anchorMs: 0,
+        intervalId: null
+      }
     };
+
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get('matchId')) state.selectedMatchId = urlParams.get('matchId').trim();
     if (urlParams.get('prepId')) state.selectedPrepId = urlParams.get('prepId').trim();
@@ -738,13 +770,139 @@
       el.textContent = msg;
     }
 
+    function formatClockSeconds_(sec) {
+      const safeSec = Math.max(0, Math.floor(Number(sec) || 0));
+      const mm = Math.floor(safeSec / 60);
+      const ss = String(safeSec % 60).padStart(2, '0');
+      return `${mm}'${ss}"`;
+    }
+
+    function getMatchInitialSeconds_(m) {
+      const sec = Number((m && m.elapsedSeconds) || 0);
+      if (Number.isFinite(sec) && sec > 0) return Math.floor(sec);
+      const curMin = Number((m && m.currentMinute) || 0);
+      if (Number.isFinite(curMin) && curMin > 0) return Math.floor(curMin) * 60;
+      return 0;
+    }
+
+    function getCurrentClockSeconds_() {
+      if (state.clock.isRunning && state.clock.anchorMs > 0) {
+        const deltaSec = Math.max(0, Math.floor((Date.now() - state.clock.anchorMs) / 1000));
+        return state.clock.baseSeconds + deltaSec;
+      }
+      return state.clock.baseSeconds;
+    }
+
+    function renderLiveClockText_() {
+      const statusEl = document.getElementById('statusText');
+      if (!statusEl) return;
+      const stage = state.clock.stage;
+      if (stage === 'FT') {
+        statusEl.textContent = '試合終了';
+        return;
+      }
+      if (stage === 'HT') {
+        statusEl.textContent = 'ハーフタイム';
+        return;
+      }
+      if (stage === 'PRE') {
+        statusEl.textContent = '試合前';
+        return;
+      }
+      if (stage === 'PK') {
+        statusEl.textContent = 'PK戦';
+        return;
+      }
+      if (['H1', 'H2', 'ET1', 'ET2'].indexOf(stage) >= 0) {
+        const clockStr = formatClockSeconds_(getCurrentClockSeconds_());
+        statusEl.textContent = state.clock.prefix ? `${state.clock.prefix} ${clockStr}` : clockStr;
+        return;
+      }
+      const fallbackSec = getCurrentClockSeconds_();
+      statusEl.textContent = fallbackSec > 0 ? formatClockSeconds_(fallbackSec) : (state.clock.prefix || stage);
+    }
+
+    function startClockTicker_() {
+      if (state.clock.intervalId !== null) {
+        clearInterval(state.clock.intervalId);
+        state.clock.intervalId = null;
+      }
+      renderLiveClockText_();
+      if (!state.clock.isRunning) return;
+      state.clock.intervalId = window.setInterval(() => {
+        if (!state.clock.isRunning) return;
+        renderLiveClockText_();
+      }, CLOCK_TICK_MS);
+    }
+
+    function stopClockTicker_() {
+      if (state.clock.intervalId !== null) {
+        clearInterval(state.clock.intervalId);
+        state.clock.intervalId = null;
+      }
+    }
+
+    function syncClockWithMatch_(m) {
+      if (!m) {
+        state.clock.isRunning = false;
+        state.clock.baseSeconds = 0;
+        state.clock.anchorMs = 0;
+        stopClockTicker_();
+        return;
+      }
+      const matchKey = String(m.matchId || m.prepId || `${m.matchDate || ''}_${m.opponent || ''}`);
+      const stage = String(m.flowStage || 'PRE').toUpperCase();
+      const prefixMap = {
+        H1: '前半',
+        H2: '後半',
+        ET1: '延長前',
+        ET2: '延長後'
+      };
+      const prefix = prefixMap[stage] || '';
+      const shouldRun = ['H1', 'H2', 'ET1', 'ET2'].indexOf(stage) >= 0;
+      const incomingSec = getMatchInitialSeconds_(m);
+      const isSameMatchAndStage = state.clock.matchKey === matchKey && state.clock.stage === stage;
+
+      if (!isSameMatchAndStage) {
+        state.clock.matchKey = matchKey;
+        state.clock.stage = stage;
+        state.clock.prefix = prefix;
+        state.clock.baseSeconds = incomingSec;
+        state.clock.isRunning = shouldRun;
+        state.clock.anchorMs = shouldRun ? Date.now() : 0;
+      } else {
+        const localSec = getCurrentClockSeconds_();
+        state.clock.prefix = prefix;
+        if (shouldRun) {
+          // サーバー側から明示的に進んだ秒数またはリセットされた秒数が来た場合のみ同期
+          if (incomingSec === 0 && localSec > 5) {
+            state.clock.baseSeconds = 0;
+            state.clock.anchorMs = Date.now();
+          } else if (incomingSec > localSec) {
+            state.clock.baseSeconds = incomingSec;
+            state.clock.anchorMs = Date.now();
+          }
+          state.clock.isRunning = true;
+          if (!state.clock.anchorMs) state.clock.anchorMs = Date.now();
+        } else {
+          state.clock.isRunning = false;
+          state.clock.baseSeconds = incomingSec;
+          state.clock.anchorMs = 0;
+        }
+      }
+
+      if (state.clock.isRunning) {
+        startClockTicker_();
+      } else {
+        stopClockTicker_();
+        renderLiveClockText_();
+      }
+    }
+
     function getStageInfo_(m) {
       const stage = String((m && m.flowStage) || 'PRE').toUpperCase();
-      const sec = Number((m && m.elapsedSeconds) || 0);
-      const curMin = Number((m && m.currentMinute) || 0);
-      const clockStr = sec > 0
-        ? `${Math.floor(sec / 60)}'${String(sec % 60).padStart(2, '0')}"`
-        : (curMin > 0 ? `${curMin}'` : '');
+      const sec = getMatchInitialSeconds_(m);
+      const clockStr = sec > 0 ? formatClockSeconds_(sec) : '';
       if (stage === 'FT') return { label: '試合終了', isLive: false };
       if (stage === 'HT') return { label: 'ハーフタイム', isLive: false };
       if (stage === 'PRE') return { label: '試合前', isLive: false };
@@ -768,6 +926,7 @@
       document.getElementById('tabCard').style.display = isEmpty ? 'none' : 'block';
       if (isEmpty) {
         document.getElementById('switcherWrap').style.display = 'none';
+        syncClockWithMatch_(null);
       }
     }
 
@@ -908,7 +1067,6 @@
     function renderScoreboard_(m) {
       const st = getStageInfo_(m);
       document.getElementById('liveBadge').style.display = st.isLive ? 'inline-block' : 'none';
-      document.getElementById('statusText').textContent = st.label;
       document.getElementById('tournamentLabel').textContent = (m && m.tournamentName) || '試合速報';
       const dateStr = (m && m.matchDate) || '';
       document.getElementById('dateSep').style.display = dateStr ? 'inline' : 'none';
@@ -937,6 +1095,7 @@
         pkLabel.style.display = 'none';
       }
       renderHighlights_(m);
+      syncClockWithMatch_(m);
     }
 
     function formatPlayerWithNumber_(player, fallbackText) {
@@ -954,19 +1113,16 @@
       const rawEvents = (m && Array.isArray(m.events)) ? m.events.slice() : [];
       const players = (m && Array.isArray(m.players)) ? m.players : [];
       const oppName = (m && m.opponent) || '対戦相手';
-
-      // ⑤ アシスト単体イベントはタイムライン行としては表示しない
+      // アシスト単体イベントはタイムライン行としては表示しない
       const events = rawEvents.filter(ev => {
         if (!ev) return false;
         const t = String(ev.type || '').toLowerCase();
         return t !== 'assist' && t.indexOf('アシスト') < 0;
       });
-
       if (events.length === 0) {
         container.innerHTML = '<div class="empty-state">まだ試合イベントはありません。</div>';
         return;
       }
-
       events.sort((a, b) => Number(b.minute || 0) - Number(a.minute || 0));
       container.innerHTML = events.map(ev => {
         const min = ev.minute !== undefined && ev.minute !== '' ? `${ev.minute}'` : '-';
@@ -976,34 +1132,27 @@
                       String(ev.team || '').toLowerCase() === 'opp' ||
                       String(ev.team || '').toLowerCase() === 'opponent' ||
                       String(ev.side || '').toLowerCase() === 'away';
-
         let tagCls = 'tag-sub';
         let tagText = '記録';
         let titleText = '';
-        let teamLabel = isOpp ? oppName : 'LUCERO KYOTO';
-
         if (isConceded) {
-          // ⑥ 失点は「GOAL」表記・相手チーム名・赤バッジ
+          // 失点は「GOAL」表記・相手チーム名・赤バッジ
           tagCls = 'tag-red';
           tagText = 'GOAL';
           titleText = oppName;
-          teamLabel = oppName;
         } else if (typeLower.indexOf('goal') >= 0 || typeLower.indexOf('得点') >= 0) {
-          // ④ GOALのあとに背番号と選手名（アシストがある場合は併記）
+          // GOALのあとに背番号と選手名（アシストがある場合は併記）
           tagCls = 'tag-goal';
           tagText = 'GOAL';
-
           const scorerPlayer = ev.playerId
             ? players.find(p => String(p.playerId) === String(ev.playerId))
             : null;
           let scorerText = formatPlayerWithNumber_(scorerPlayer, '');
-
           if (!scorerText) {
             const rawLabel = String(ev.playerLabel || ev.playerName || ev.name || '');
             const cleaned = rawLabel.replace(/（A:[^）]*）|\(A:[^)]*\)/g, '').trim();
             scorerText = cleaned || '得点';
           }
-
           let assistText = '';
           if (ev.assisterId) {
             const assistPlayer = players.find(p => String(p.playerId) === String(ev.assisterId));
@@ -1016,7 +1165,6 @@
               assistText = matchA[1].trim();
             }
           }
-
           titleText = assistText
             ? `${scorerText}（A: ${assistText}）`
             : scorerText;
@@ -1043,13 +1191,11 @@
           const detailText = ev.note || ev.detail || '';
           titleText = [playerText, detailText].filter(Boolean).join(' — ') || tagText;
         }
-
         return `
           <div class="event-row">
             <div class="event-min ${isOpp ? 'opp' : ''}">${escapeHtml_(min)}</div>
             <div class="event-main">
               <div class="event-title">${escapeHtml_(titleText)}</div>
-              <div class="event-sub">${escapeHtml_(teamLabel)}</div>
             </div>
             <span class="event-tag ${tagCls}">${escapeHtml_(tagText)}</span>
           </div>
@@ -1064,47 +1210,42 @@
         container.innerHTML = '<div class="empty-state">メンバーデータがまだありません。</div>';
         return;
       }
-
       const subbedOutIds = new Set(
         (Array.isArray(m && m.substitutions) ? m.substitutions : [])
           .map(s => String((s && s.outPlayerId) || ''))
           .filter(Boolean)
       );
-
-      // ② 出場中（現在ピッチ上の選手）と ① 控え（それ以外）に分類
+      // 出場中（現在ピッチ上の選手）と 控え（それ以外）に分類
       const activePlayers = players.filter(p => Boolean(p.onPitch));
       const benchPlayers = players.filter(p => !Boolean(p.onPitch));
-
       function buildTableHtml(rows, isActiveSection) {
         if (rows.length === 0) return '';
         const bodyHtml = rows.map(p => {
           const num = p.number !== undefined && p.number !== '' ? p.number : '-';
           const name = p.name || '';
-          const mins = Number(
+          const rawMins = Number(
             p.playedMinutes !== undefined ? p.playedMinutes
               : (p.minutesPlayed !== undefined ? p.minutesPlayed
                 : (p.accumulatedMinutes !== undefined ? p.accumulatedMinutes : (p.minutes || 0)))
           );
+          const mins = Number.isFinite(rawMins) && rawMins > 0 ? Math.floor(rawMins) : 0;
           const g = Number(p.goals || 0);
           const a = Number(p.assists || 0);
           const yc = Number(p.yellowCards || p.yellow || 0);
           const rc = Number(p.redCards || p.red || 0);
           const cardsText = [yc > 0 ? `Y:${yc}` : '', rc > 0 ? `R:${rc}` : ''].filter(Boolean).join(' ') || '-';
-
-          // ③ 交代退場した選手は控え枠に入れ、オレンジ色の「交代」バッジを表示
+          // 交代退場した選手は控え枠に入れ、オレンジ色の「交代」バッジを表示
           const isSubbedOut = !isActiveSection && (
             String(p.group || '').toLowerCase() === 'subbed-out' ||
             String(p.status || '').toLowerCase() === 'subbed-out' ||
             subbedOutIds.has(String(p.playerId || ''))
           );
-
           let pillHtml = '<span class="role-pill bench">控え</span>';
           if (isActiveSection) {
             pillHtml = '<span class="role-pill">出場中</span>';
           } else if (isSubbedOut) {
             pillHtml = '<span class="role-pill sub-out">交代</span>';
           }
-
           return `
             <tr>
               <td><strong>${escapeHtml_(num)}</strong></td>
@@ -1137,7 +1278,6 @@
           </div>
         `;
       }
-
       container.innerHTML =
         (activePlayers.length ? `<div class="section-label">出場中 (${activePlayers.length})</div>${buildTableHtml(activePlayers, true)}` : '') +
         (benchPlayers.length ? `<div class="section-label">控え (${benchPlayers.length})</div>${buildTableHtml(benchPlayers, false)}` : '');
@@ -1150,7 +1290,6 @@
       document.getElementById('panelTimeline').style.display = 'block';
       document.getElementById('panelPlayers').style.display = 'none';
     });
-
     document.getElementById('tabPlayersBtn').addEventListener('click', () => {
       state.activeTab = 'players';
       document.getElementById('tabPlayersBtn').classList.add('active');
@@ -1158,7 +1297,6 @@
       document.getElementById('panelPlayers').style.display = 'block';
       document.getElementById('panelTimeline').style.display = 'none';
     });
-
     document.getElementById('autoToggleBtn').addEventListener('click', () => {
       state.autoRefresh = !state.autoRefresh;
       const btn = document.getElementById('autoToggleBtn');
@@ -1166,11 +1304,9 @@
       btn.classList.toggle('active', state.autoRefresh);
       restartPolling_();
     });
-
     document.getElementById('refreshNowBtn').addEventListener('click', () => {
       pollLiveData();
     });
-
     function restartPolling_() {
       if (state.timerId) {
         clearInterval(state.timerId);
@@ -1180,7 +1316,6 @@
         state.timerId = setInterval(pollLiveData, POLL_INTERVAL_MS);
       }
     }
-
     pollLiveData();
     restartPolling_();
   </script>
