@@ -3,245 +3,943 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LUCERO KYOTO - 試合速報 LIVE</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            lucero: {
-              dark: '#0b1329',
-              card: '#131c38',
-              gold: '#f6d365',
-              goldBright: '#fde68a',
-              accent: '#1e294b',
-              border: '#475569'
-            }
-          }
-        }
-      }
-    };
-  </script>
+  <title>試合速報 LIVE | LUCERO KYOTO</title>
   <style>
-    body {
-      background-color: #0b1329;
-      color: #f8fafc;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      overflow-x: clip;
+    :root {
+      --bg: #121316;
+      --surface: #1b1c20;
+      --surface-2: #24262c;
+      --border: #2f323b;
+      --text: #e8eaed;
+      --text-muted: #9aa0a6;
+      --navy: #0f2342;
+      --blue: #2563eb;
+      --blue-soft: rgba(37, 99, 235, 0.16);
+      --gold: #eab308;
+      --gold-soft: rgba(234, 179, 8, 0.15);
+      --live: #f25c54;
+      --live-soft: rgba(242, 92, 84, 0.16);
+      --win: #34d399;
+      --win-soft: rgba(52, 211, 153, 0.15);
+      --sub-out: #fb923c;
+      --sub-out-soft: rgba(251, 146, 60, 0.16);
+      --radius: 14px;
     }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0b1329; }
-    ::-webkit-scrollbar-thumb { background: #64748b; border-radius: 3px; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: "Google Sans", "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* トップバー */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(27, 28, 32, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+    }
+    .topbar-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-group {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+    }
+    .brand-badge {
+      background: var(--gold);
+      color: #111317;
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    .brand-credo {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+    .sync-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      color: var(--text);
+    }
+    .dot-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--win);
+    }
+    .dot-pulse.live {
+      background: var(--live);
+      animation: pulse 1.4s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .btn:hover {
+      background: #2d3038;
+    }
+    .btn.active {
+      background: var(--blue-soft);
+      border-color: #3b82f6;
+      color: #93c5fd;
+    }
+    /* コンテナ */
+    .container {
+      max-width: 900px;
+      margin: 16px auto 48px;
+      padding: 0 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    /* 同時開催試合スイッチャー */
+    .switcher-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .switcher-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding-left: 2px;
+    }
+    .match-switcher {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .match-chip {
+      flex: 0 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 13px;
+      font-size: 12px;
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .match-chip:hover {
+      border-color: #4b5563;
+    }
+    .match-chip.selected {
+      background: var(--blue-soft);
+      border-color: #60a5fa;
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .chip-cat {
+      background: var(--gold);
+      color: #111317;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+    .chip-status {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .chip-status.live {
+      color: var(--live);
+      font-weight: 800;
+    }
+    /* メインスコアボード */
+    .scoreboard-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .match-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 20px 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+    .match-meta-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: #b4c2d4;
+    }
+    .status-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .live-pill {
+      background: var(--live-soft);
+      color: var(--live);
+      border: 1px solid rgba(242, 92, 84, 0.35);
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .score-stage {
+      padding: 16px 20px 20px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 14px;
+    }
+    .team-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      min-width: 0;
+    }
+    .team-name {
+      font-size: 17px;
+      font-weight: 800;
+      color: #ffffff;
+      word-break: break-word;
+    }
+    .team-name.home-accent {
+      color: #f8fafc;
+      border-bottom: 2px solid var(--gold);
+      padding-bottom: 2px;
+    }
+    .score-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 0 6px;
+    }
+    .score-main {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+    .score-dash {
+      color: var(--text-muted);
+      font-size: 22px;
+      font-weight: 500;
+    }
+    .pk-line {
+      font-size: 11px;
+      color: var(--gold);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    /* スコアボード下部のハイライト行 */
+    .highlights-strip {
+      border-top: 1px solid var(--border);
+      padding: 12px 20px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      align-items: start;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.015);
+    }
+    .hl-home {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .hl-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 0 6px;
+      font-size: 13px;
+    }
+    .hl-away {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .period-bar {
+      border-top: 1px solid var(--border);
+      padding: 8px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--surface-2);
+    }
+    .period-bar strong {
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    /* 進行中試合がないときの案内カード */
+    .no-match-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+    .no-match-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .no-match-sub {
+      font-size: 12px;
+    }
+    /* タブカード */
+    .tab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .tabs-nav {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      position: relative;
+      transition: color 0.15s, background 0.15s;
+    }
+    .tab-btn:hover {
+      color: var(--text);
+    }
+    .tab-btn.active {
+      color: #ffffff;
+      background: var(--surface);
+    }
+    .tab-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #60a5fa, var(--gold));
+    }
+    .tab-panel {
+      padding: 16px 20px;
+    }
+    /* タイムライン */
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .event-row {
+      display: grid;
+      grid-template-columns: 54px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .event-min {
+      font-weight: 800;
+      color: #93c5fd;
+      background: var(--blue-soft);
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      padding: 3px 6px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .event-min.opp {
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .event-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .event-title {
+      font-weight: 700;
+      color: var(--text);
+    }
+    .event-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .event-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .tag-goal {
+      background: var(--win-soft);
+      color: var(--win);
+    }
+    .tag-sub {
+      background: var(--blue-soft);
+      color: #93c5fd;
+    }
+    .tag-card {
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+    .tag-red {
+      background: var(--live-soft);
+      color: var(--live);
+    }
+    /* 選手一覧テーブル */
+    .section-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #e2e8f0;
+      margin: 14px 0 8px;
+      padding-left: 8px;
+      border-left: 3px solid var(--gold);
+    }
+    .section-label:first-child {
+      margin-top: 0;
+    }
+    .player-table-wrap {
+      overflow-x: auto;
+    }
+    table.player-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    table.player-table th,
+    table.player-table td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+    table.player-table th {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 700;
+      background: var(--surface-2);
+    }
+    table.player-table td.num,
+    table.player-table th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .role-pill {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--win-soft);
+      color: var(--win);
+      margin-left: 4px;
+    }
+    .role-pill.bench {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+    }
+    .role-pill.sub-out {
+      background: var(--sub-out-soft);
+      color: var(--sub-out);
+      border: 1px solid rgba(251, 146, 60, 0.45);
+    }
+    .empty-state {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+    .error-banner {
+      background: var(--live-soft);
+      color: #fca5a5;
+      border: 1px solid rgba(242, 92, 84, 0.4);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 12px;
+      display: none;
+    }
+    @media (max-width: 600px) {
+      .score-main {
+        font-size: 30px;
+        gap: 10px;
+      }
+      .team-name {
+        font-size: 15px;
+      }
+      .highlights-strip {
+        padding: 10px 14px;
+        font-size: 11px;
+      }
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-[#0b1329] text-slate-100">
-
-  <!-- ヘッダー -->
-  <header class="bg-lucero-card border-b-2 border-lucero-gold/55 px-3 sm:px-5 py-3 sticky top-0 z-40 flex flex-wrap justify-between items-center gap-2 sm:gap-3 shadow-lg">
-    <div class="flex items-center gap-2.5 min-w-0">
-      <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-gradient-to-tr from-amber-600 via-lucero-gold to-yellow-200 flex items-center justify-center font-black text-lucero-dark shrink-0 shadow">L</div>
-      <div class="min-w-0">
-        <div class="flex items-center gap-2">
-          <h1 class="text-sm sm:text-lg font-extrabold tracking-wider text-lucero-gold leading-tight truncate">LUCERO KYOTO LIVE</h1>
-          <span id="live-status-pill" class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 shrink-0">LIVE</span>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <div class="brand">
+          <span>LUCERO KYOTO</span>
+          <span class="brand-badge">LIVE</span>
         </div>
-        <p class="text-[11px] text-amber-200/80">試合速報・メンバー・タイムライン</p>
+        <div class="brand-credo">Brillamos como las Estrellas — ひとりひとりが星々のように輝く</div>
       </div>
-    </div>
-
-    <div class="flex items-center gap-2">
-      <span id="last-updated-label" class="text-[11px] font-mono text-amber-200/80 bg-lucero-dark border border-lucero-gold/30 px-2.5 py-1 rounded-lg">読込中...</span>
-      <button type="button" onclick="fetchLiveMatches(true)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-lucero-accent border border-lucero-gold/50 text-lucero-gold hover:bg-lucero-gold/15 transition">
-        ↻ 更新
-      </button>
+      <div class="sync-controls">
+        <div class="sync-pill">
+          <span id="syncDot" class="dot-pulse"></span>
+          <span id="syncStatusText">接続待機中...</span>
+        </div>
+        <button id="autoToggleBtn" class="btn active" type="button">自動更新: ON</button>
+        <button id="refreshNowBtn" class="btn" type="button">今すぐ更新</button>
+      </div>
     </div>
   </header>
-
-  <main class="flex-1 max-w-6xl w-full mx-auto p-3 sm:p-6 space-y-5 sm:space-y-6">
-
-    <!-- 同時刻・複数試合切り替えチップ -->
-    <section class="bg-lucero-card/90 border border-lucero-gold/40 rounded-xl p-3 space-y-2 shadow">
-      <div class="flex items-center justify-between gap-2">
-        <span class="text-xs font-bold text-lucero-gold">本日の試合一覧（タップで切替）</span>
-        <span id="match-count-label" class="text-[11px] font-mono text-amber-200/75">0試合</span>
+  <main class="container">
+    <div id="errorBanner" class="error-banner"></div>
+    <!-- 同時開催試合の選択バー（2試合以上あるときに表示） -->
+    <div id="switcherWrap" class="switcher-wrap" style="display:none;">
+      <div class="switcher-label">進行中・本日の試合を選択</div>
+      <div id="matchSwitcher" class="match-switcher"></div>
+    </div>
+    <!-- 対象試合がない場合の表示 -->
+    <section id="noMatchCard" class="no-match-card" style="display:none;">
+      <div class="no-match-title">現在進行中・本日予定の試合はありません</div>
+      <div class="no-match-sub">試合が開始されると自動的にスコア速報が表示されます（終了した試合は翌日0時に自動で非表示になります）。</div>
+    </section>
+    <!-- メインスコアボード -->
+    <section id="scoreboardCard" class="scoreboard-card">
+      <div class="match-meta-bar">
+        <div class="match-meta-left">
+          <span id="tournamentLabel">大会名</span>
+          <span id="dateSep">・</span>
+          <span id="dateLabel">----/--/--</span>
+          <span id="catSep">・</span>
+          <span id="categoryLabel"></span>
+        </div>
+        <div class="status-right">
+          <span id="liveBadge" class="live-pill" style="display:none;">LIVE</span>
+          <span id="statusText">試合前</span>
+        </div>
       </div>
-      <div id="match-selector-chips" class="flex flex-wrap gap-2">
-        <span class="text-xs text-slate-400">試合データを取得しています...</span>
+      <div class="score-stage">
+        <div class="team-box">
+          <div id="homeTeamName" class="team-name home-accent">LUCERO KYOTO</div>
+        </div>
+        <div class="score-center">
+          <div class="score-main">
+            <span id="scoreHome">0</span>
+            <span class="score-dash">-</span>
+            <span id="scoreAway">0</span>
+          </div>
+          <div id="pkLabel" class="pk-line" style="display:none;"></div>
+        </div>
+        <div class="team-box">
+          <div id="awayTeamName" class="team-name">対戦相手</div>
+        </div>
+      </div>
+      <!-- 得点・カードサマリー行 -->
+      <div id="highlightsStrip" class="highlights-strip" style="display:none;">
+        <div id="hlHome" class="hl-home"></div>
+        <div id="hlIcons" class="hl-center"></div>
+        <div id="hlAway" class="hl-away"></div>
+      </div>
+      <div id="periodBar" class="period-bar">
+        <span>前半 <strong id="pH1">0 - 0</strong></span>
+        <span>後半 <strong id="pH2">0 - 0</strong></span>
+        <span id="pEtWrap" style="display:none;">延長 <strong id="pEt">0 - 0</strong></span>
+        <span id="pPkWrap" style="display:none;">PK <strong id="pPk">0 - 0</strong></span>
       </div>
     </section>
-
-    <!-- スコアボード -->
-    <section class="bg-gradient-to-b from-[#172244] to-lucero-dark border-2 border-lucero-gold/60 rounded-2xl p-4 sm:p-7 shadow-xl space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div id="live-meta-tournament" class="font-bold text-lucero-gold truncate">-</div>
-        <div class="flex items-center gap-2 shrink-0">
-          <span id="live-stage-badge" class="px-2.5 py-0.5 rounded-full font-extrabold bg-lucero-gold/20 text-lucero-gold border border-lucero-gold/45">-</span>
-          <span id="live-clock-text" class="text-lg sm:text-xl font-black font-mono text-lucero-goldBright">00:00</span>
+    <!-- 試合経過 / 出場メンバータブ -->
+    <section id="tabCard" class="tab-card">
+      <div class="tabs-nav" role="tablist">
+        <button id="tabTimelineBtn" class="tab-btn active" type="button" role="tab" aria-selected="true">
+          試合経過（タイムライン）
+        </button>
+        <button id="tabPlayersBtn" class="tab-btn" type="button" role="tab" aria-selected="false">
+          出場メンバー・スタッツ
+        </button>
+      </div>
+      <div id="panelTimeline" class="tab-panel">
+        <div id="timelineContainer" class="timeline-list">
+          <div class="empty-state">速報データを読み込んでいます...</div>
         </div>
       </div>
-
-      <div class="grid grid-cols-3 items-center gap-3 sm:gap-6 max-w-3xl mx-auto text-center py-1">
-        <div class="min-w-0">
-          <div class="text-base sm:text-2xl font-black text-white truncate">LUCERO KYOTO</div>
-        </div>
-
-        <div class="flex items-center justify-center gap-3 sm:gap-5">
-          <span id="live-score-lucero" class="text-4xl sm:text-6xl font-black font-mono text-lucero-goldBright leading-none">0</span>
-          <span class="text-2xl font-bold text-slate-400">-</span>
-          <span id="live-score-opp" class="text-4xl sm:text-6xl font-black font-mono text-white leading-none">0</span>
-        </div>
-
-        <div class="min-w-0">
-          <div id="live-opp-name" class="text-base sm:text-2xl font-black text-slate-200 truncate">OPPONENT</div>
-        </div>
-      </div>
-
-      <div class="pt-3 border-t border-lucero-gold/25 flex flex-wrap items-center justify-center gap-2.5 text-xs">
-        <div class="bg-lucero-card/85 border border-lucero-gold/30 rounded-lg px-3 py-1">
-          <span class="text-amber-200/80 font-bold mr-1.5">前半</span>
-          <span id="live-h1-score" class="font-mono font-extrabold text-lucero-goldBright">0 - 0</span>
-        </div>
-        <div class="bg-lucero-card/85 border border-lucero-gold/30 rounded-lg px-3 py-1">
-          <span class="text-amber-200/80 font-bold mr-1.5">後半</span>
-          <span id="live-h2-score" class="font-mono font-extrabold text-lucero-goldBright">0 - 0</span>
-        </div>
-        <div id="live-et-wrap" class="hidden bg-lucero-card/85 border border-lucero-gold/45 rounded-lg px-3 py-1">
-          <span class="text-lucero-gold font-bold mr-1.5">延長</span>
-          <span id="live-et-score" class="font-mono font-extrabold text-lucero-gold">0 - 0</span>
-        </div>
-        <div id="live-pk-wrap" class="hidden bg-lucero-card/85 border border-amber-400/50 rounded-lg px-3 py-1">
-          <span class="text-amber-300 font-bold mr-1.5">PK</span>
-          <span id="live-pk-score" class="font-mono font-extrabold text-amber-300">0 - 0</span>
-        </div>
-      </div>
-
-      <div id="live-meta-sub" class="text-center text-[11px] sm:text-xs text-amber-200/75">
-        会場: - / システム: -
-      </div>
-    </section>
-
-    <!-- タイムライン -->
-    <section class="bg-lucero-card border border-lucero-gold/50 rounded-xl p-4 sm:p-5 space-y-3 shadow">
-      <div class="flex items-center justify-between border-b border-lucero-gold/30 pb-2">
-        <h2 class="text-sm sm:text-base font-extrabold text-lucero-gold">タイムライン</h2>
-        <span id="timeline-count" class="text-xs font-mono text-amber-200/80">0件</span>
-      </div>
-      <div id="live-timeline-list" class="space-y-2">
-        <p class="text-xs text-slate-400 text-center py-3">タイムライン記録はまだありません。</p>
-      </div>
-    </section>
-
-    <!-- メンバー一覧（出場中 / 控え） -->
-    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-      <!-- 出場中 -->
-      <div class="bg-lucero-card border border-lucero-gold/50 rounded-xl p-4 sm:p-5 space-y-3 shadow">
-        <div class="flex items-center justify-between border-b border-lucero-gold/30 pb-2">
-          <h2 class="text-sm sm:text-base font-extrabold text-lucero-gold">出場中</h2>
-          <span id="active-members-count" class="text-xs font-mono text-emerald-300">0名</span>
-        </div>
-        <div id="live-active-members" class="space-y-2">
-          <p class="text-xs text-slate-400 text-center py-3">出場中メンバーはいません。</p>
-        </div>
-      </div>
-
-      <!-- 控え -->
-      <div class="bg-lucero-card border border-lucero-gold/50 rounded-xl p-4 sm:p-5 space-y-3 shadow">
-        <div class="flex items-center justify-between border-b border-lucero-gold/30 pb-2">
-          <h2 class="text-sm sm:text-base font-extrabold text-lucero-gold">控え</h2>
-          <span id="bench-members-count" class="text-xs font-mono text-amber-200/85">0名</span>
-        </div>
-        <div id="live-bench-members" class="space-y-2">
-          <p class="text-xs text-slate-400 text-center py-3">控えメンバーはいません。</p>
+      <div id="panelPlayers" class="tab-panel" style="display:none;">
+        <div id="playersContainer">
+          <div class="empty-state">メンバー情報を読み込んでいます...</div>
         </div>
       </div>
     </section>
-
   </main>
-
   <script>
-    const LIVE_GAS_URL = 'https://script.google.com/macros/s/AKfycbxqh4MW7BRlnEelB-nyZJq38AE6xdJQ5c3F4Pp0nrsGt1He4jjJsMGCm1mB5D8QqA/exec';
-    const STORAGE_KEYS = {
-      MATCHES: 'lucero_match_records_v1'
+    /**
+     * =========================================================
+     * 設定：デプロイ済みの GAS Webアプリ URL を貼り付けてください
+     * =========================================================
+     */
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxqh4MW7BRlnEelB-nyZJq38AE6xdJQ5c3F4Pp0nrsGt1He4jjJsMGCm1mB5D8QqA/exec';
+    const POLL_INTERVAL_MS = 5000;
+    const state = {
+      autoRefresh: true,
+      timerId: null,
+      activeTab: 'timeline',
+      selectedMatchId: '',
+      selectedPrepId: '',
+      activeMatches: [],
+      currentMatch: null
     };
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('matchId')) state.selectedMatchId = urlParams.get('matchId').trim();
+    if (urlParams.get('prepId')) state.selectedPrepId = urlParams.get('prepId').trim();
 
-    let matchesCache = [];
-    let selectedMatchId = '';
-    let pollTimerId = null;
+    function escapeHtml_(str) {
+      return String(str || '')
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"');
+    }
 
-    function getJstDateString(dateObj = new Date()) {
-      const formatter = new Intl.DateTimeFormat('en-CA', {
+    /**
+     * 日本時間（Asia/Tokyo）の本日日付 YYYY/MM/DD を取得
+     */
+    function getTodayJstYmd_() {
+      const formatter = new Intl.DateTimeFormat('ja-JP', {
         timeZone: 'Asia/Tokyo',
         year: 'numeric',
         month: '2-digit',
         day: '2-digit'
       });
-      return formatter.format(dateObj);
+      return formatter.format(new Date()); // "YYYY/MM/DD"
     }
 
-    function normalizeDateStr(raw) {
-      const s = String(raw || '').trim();
-      if (!s) return '';
-      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-      const d = new Date(s);
-      if (!Number.isNaN(d.getTime())) {
-        return getJstDateString(d);
+    function normalizeDateYmd_(val) {
+      const s = String(val || '').trim();
+      const m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+      if (!m) return '';
+      return `${m[1]}/${m[2].padStart(2, '0')}/${m[3].padStart(2, '0')}`;
+    }
+
+    /**
+     * 表示許可判定：
+     * - 進行中（H1/HT/H2/ET1/ET2/PK）は常に表示
+     * - 試合前（PRE）または試合終了（FT）は「試合日が今日（JST）」の場合のみ表示
+     *   （＝終了した試合は日付が変わると自動的に非表示）
+     */
+    function isVisibleActiveMatch_(m) {
+      if (!m) return false;
+      const stage = String(m.flowStage || 'PRE').toUpperCase();
+      const isOngoing = ['H1', 'HT', 'H2', 'ET1', 'ET2', 'PK'].indexOf(stage) >= 0;
+      if (isOngoing) return true;
+      const matchYmd = normalizeDateYmd_(m.matchDate);
+      const todayYmd = getTodayJstYmd_();
+      if (!matchYmd) return false;
+      return matchYmd === todayYmd;
+    }
+
+    function setSyncState_(mode, text) {
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncStatusText');
+      dot.className = 'dot-pulse' + (mode === 'live' ? ' live' : '');
+      label.textContent = text;
+    }
+
+    function showError_(msg) {
+      const el = document.getElementById('errorBanner');
+      if (!msg) {
+        el.style.display = 'none';
+        el.textContent = '';
+        return;
       }
-      return s.split('T')[0].split(' ')[0];
+      el.style.display = 'block';
+      el.textContent = msg;
     }
 
-    function getLocalMatches() {
+    function getStageInfo_(m) {
+      const stage = String((m && m.flowStage) || 'PRE').toUpperCase();
+      const sec = Number((m && m.elapsedSeconds) || 0);
+      const curMin = Number((m && m.currentMinute) || 0);
+      const clockStr = sec > 0
+        ? `${Math.floor(sec / 60)}'${String(sec % 60).padStart(2, '0')}"`
+        : (curMin > 0 ? `${curMin}'` : '');
+      if (stage === 'FT') return { label: '試合終了', isLive: false };
+      if (stage === 'HT') return { label: 'ハーフタイム', isLive: false };
+      if (stage === 'PRE') return { label: '試合前', isLive: false };
+      if (stage === 'H1') return { label: clockStr ? `前半 ${clockStr}` : '前半', isLive: true };
+      if (stage === 'H2') return { label: clockStr ? `後半 ${clockStr}` : '後半', isLive: true };
+      if (stage === 'ET1') return { label: clockStr ? `延長前 ${clockStr}` : '延長前半', isLive: true };
+      if (stage === 'ET2') return { label: clockStr ? `延長後 ${clockStr}` : '延長後半', isLive: true };
+      if (stage === 'PK') return { label: 'PK戦', isLive: true };
+      return { label: clockStr || stage, isLive: false };
+    }
+
+    async function fetchJson_(url) {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    }
+
+    function setEmptyMode_(isEmpty) {
+      document.getElementById('noMatchCard').style.display = isEmpty ? 'block' : 'none';
+      document.getElementById('scoreboardCard').style.display = isEmpty ? 'none' : 'block';
+      document.getElementById('tabCard').style.display = isEmpty ? 'none' : 'block';
+      if (isEmpty) {
+        document.getElementById('switcherWrap').style.display = 'none';
+      }
+    }
+
+    async function pollLiveData() {
+      if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.indexOf('YOUR_GAS_WEB_APP_URL') === 0) {
+        showError_('GAS_WEB_APP_URL が未設定です。HTML内の定数をデプロイ済みURLに書き換えてください。');
+        setSyncState_('idle', '未設定');
+        return;
+      }
       try {
-        const raw = localStorage.getItem(STORAGE_KEYS.MATCHES);
-        return raw ? JSON.parse(raw) : [];
-      } catch (e) {
-        return [];
+        showError_('');
+        setSyncState_('live', '更新中...');
+        const listRes = await fetchJson_(`${GAS_WEB_APP_URL}?action=getLiveMatches`);
+        const rawMatches = (listRes && listRes.ok && Array.isArray(listRes.matches)) ? listRes.matches : [];
+        // 進行中または当日の試合のみ抽出（進行中を先頭に優先表示）
+        const visibleMatches = rawMatches.filter(isVisibleActiveMatch_).sort((a, b) => {
+          const aLive = getStageInfo_(a).isLive ? 0 : 1;
+          const bLive = getStageInfo_(b).isLive ? 0 : 1;
+          if (aLive !== bLive) return aLive - bLive;
+          return String(a.teamCategory || '').localeCompare(String(b.teamCategory || ''), 'ja');
+        });
+        state.activeMatches = visibleMatches;
+        if (visibleMatches.length === 0) {
+          state.currentMatch = null;
+          state.selectedMatchId = '';
+          state.selectedPrepId = '';
+          setEmptyMode_(true);
+          const nowTime = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          setSyncState_('idle', `最終更新 ${nowTime}`);
+          return;
+        }
+        setEmptyMode_(false);
+        // 選択中の試合が有効リストに含まれているか確認し、なければ先頭を自動選択
+        const stillValid = visibleMatches.some(item =>
+          (state.selectedMatchId && item.matchId === state.selectedMatchId) ||
+          (state.selectedPrepId && item.prepId === state.selectedPrepId)
+        );
+        if (!stillValid) {
+          state.selectedMatchId = visibleMatches[0].matchId;
+          state.selectedPrepId = '';
+        }
+        renderMatchSwitcher_();
+        const q = new URLSearchParams({ action: 'getLiveMatch', noCache: '1' });
+        if (state.selectedMatchId) q.set('matchId', state.selectedMatchId);
+        if (state.selectedPrepId) q.set('prepId', state.selectedPrepId);
+        const detailRes = await fetchJson_(`${GAS_WEB_APP_URL}?${q.toString()}`);
+        if (detailRes && detailRes.ok && detailRes.match && isVisibleActiveMatch_(detailRes.match)) {
+          state.currentMatch = detailRes.match;
+          renderScoreboard_(state.currentMatch);
+          renderTimeline_(state.currentMatch);
+          renderPlayers_(state.currentMatch);
+        } else {
+          setEmptyMode_(true);
+        }
+        const nowTime = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const st = getStageInfo_(state.currentMatch);
+        setSyncState_(st.isLive ? 'live' : 'idle', `最終更新 ${nowTime}`);
+      } catch (err) {
+        setSyncState_('idle', '通信エラー');
+        showError_(`速報データの取得に失敗しました: ${err.message || err}`);
       }
     }
 
-    function isMatchVisibleToday(match) {
-      if (!match) return false;
-      const todayJst = getJstDateString(new Date());
-      const mDate = normalizeDateStr(match.matchDate || match.updatedAt || '');
-      if (mDate && mDate !== todayJst) {
-        return false;
+    function renderMatchSwitcher_() {
+      const wrap = document.getElementById('switcherWrap');
+      const box = document.getElementById('matchSwitcher');
+      if (!state.activeMatches || state.activeMatches.length <= 1) {
+        wrap.style.display = 'none';
+        return;
       }
-      // 深夜0時を過ぎた完了試合は非表示（当日中は表示）
-      if (match.flowStage === 'FT' && match.updatedAt) {
-        const updatedDateJst = getJstDateString(new Date(match.updatedAt));
-        if (updatedDateJst !== todayJst) return false;
+      wrap.style.display = 'flex';
+      box.innerHTML = state.activeMatches.map(item => {
+        const selected = (state.selectedMatchId && item.matchId === state.selectedMatchId) ||
+                         (state.selectedPrepId && item.prepId === state.selectedPrepId);
+        const st = getStageInfo_(item);
+        const cat = item.teamCategory || '試合';
+        const opp = item.opponent || '対戦相手';
+        const score = `${Number(item.scoreFor || 0)} - ${Number(item.scoreAgainst || 0)}`;
+        return `
+          <button type="button" class="match-chip ${selected ? 'selected' : ''}" data-match-id="${escapeHtml_(item.matchId)}">
+            <span class="chip-cat">${escapeHtml_(cat)}</span>
+            <span>vs ${escapeHtml_(opp)} (${escapeHtml_(score)})</span>
+            <span class="chip-status ${st.isLive ? 'live' : ''}">${escapeHtml_(st.label)}</span>
+          </button>
+        `;
+      }).join('');
+      box.querySelectorAll('.match-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedMatchId = btn.getAttribute('data-match-id') || '';
+          state.selectedPrepId = '';
+          renderMatchSwitcher_();
+          pollLiveData();
+        });
+      });
+    }
+
+    function renderHighlights_(m) {
+      const strip = document.getElementById('highlightsStrip');
+      const events = (m && Array.isArray(m.events)) ? m.events : [];
+      const keyEvents = events.filter(ev => {
+        const t = String(ev.type || '').toLowerCase();
+        return t.indexOf('goal') >= 0 || t.indexOf('得点') >= 0 ||
+               t.indexOf('red') >= 0 || t.indexOf('退場') >= 0 ||
+               t.indexOf('yellow') >= 0 || t.indexOf('警告') >= 0 || t.indexOf('カード') >= 0;
+      });
+      if (keyEvents.length === 0) {
+        strip.style.display = 'none';
+        return;
       }
-      return true;
+      const homeLines = [];
+      const awayLines = [];
+      const iconLines = [];
+      keyEvents.forEach(ev => {
+        const isOpp = String(ev.team || '').toLowerCase() === 'opp' ||
+                      String(ev.team || '').toLowerCase() === 'opponent' ||
+                      String(ev.side || '').toLowerCase() === 'away' ||
+                      String(ev.type || '').toLowerCase() === 'conceded';
+        const type = String(ev.type || '').toLowerCase();
+        const minStr = ev.minute !== undefined && ev.minute !== '' ? `${ev.minute}'` : '';
+        const nameStr = ev.playerName || ev.playerLabel || ev.name || '';
+        const text = [nameStr, minStr].filter(Boolean).join(' ');
+        let icon = '⚽';
+        if (type.indexOf('red') >= 0 || type.indexOf('退場') >= 0) icon = '🟥';
+        else if (type.indexOf('yellow') >= 0 || type.indexOf('警告') >= 0 || type.indexOf('カード') >= 0) icon = '🟨';
+        if (isOpp) {
+          awayLines.push(`<div>${escapeHtml_(text)}</div>`);
+        } else {
+          homeLines.push(`<div>${escapeHtml_(text)}</div>`);
+        }
+        iconLines.push(`<div>${icon}</div>`);
+      });
+      strip.style.display = 'grid';
+      document.getElementById('hlHome').innerHTML = homeLines.join('');
+      document.getElementById('hlIcons').innerHTML = iconLines.join('');
+      document.getElementById('hlAway').innerHTML = awayLines.join('');
     }
 
-    function formatStageLabel(stage) {
-      const map = {
-        PRE: '試合前',
-        '1ST': '前半',
-        HT: 'ハーフタイム',
-        '2ND': '後半',
-        TIE_DEC: '同点判定',
-        ET_1: '延長前半',
-        ET_2: '延長後半',
-        PK: 'PK戦',
-        FT: '試合終了'
-      };
-      return map[stage] || stage || '進行中';
+    function renderScoreboard_(m) {
+      const st = getStageInfo_(m);
+      document.getElementById('liveBadge').style.display = st.isLive ? 'inline-block' : 'none';
+      document.getElementById('statusText').textContent = st.label;
+      document.getElementById('tournamentLabel').textContent = (m && m.tournamentName) || '試合速報';
+      const dateStr = (m && m.matchDate) || '';
+      document.getElementById('dateSep').style.display = dateStr ? 'inline' : 'none';
+      document.getElementById('dateLabel').textContent = dateStr;
+      const catStr = (m && m.teamCategory) || '';
+      document.getElementById('catSep').style.display = catStr ? 'inline' : 'none';
+      document.getElementById('categoryLabel').textContent = catStr;
+      document.getElementById('homeTeamName').textContent = 'LUCERO KYOTO';
+      document.getElementById('awayTeamName').textContent = (m && m.opponent) || '対戦相手';
+      document.getElementById('scoreHome').textContent = Number((m && m.scoreFor) || 0);
+      document.getElementById('scoreAway').textContent = Number((m && m.scoreAgainst) || 0);
+      const sc = (m && m.scores) || {};
+      document.getElementById('pH1').textContent = `${Number(sc.h1Lucero || 0)} - ${Number(sc.h1Opp || 0)}`;
+      document.getElementById('pH2').textContent = `${Number(sc.h2Lucero || 0)} - ${Number(sc.h2Opp || 0)}`;
+      const hasEt = Number(sc.etLucero || 0) > 0 || Number(sc.etOpp || 0) > 0;
+      document.getElementById('pEtWrap').style.display = hasEt ? 'inline' : 'none';
+      document.getElementById('pEt').textContent = `${Number(sc.etLucero || 0)} - ${Number(sc.etOpp || 0)}`;
+      const hasPk = Number(sc.pkLucero || 0) > 0 || Number(sc.pkOpp || 0) > 0;
+      document.getElementById('pPkWrap').style.display = hasPk ? 'inline' : 'none';
+      document.getElementById('pPk').textContent = `${Number(sc.pkLucero || 0)} - ${Number(sc.pkOpp || 0)}`;
+      const pkLabel = document.getElementById('pkLabel');
+      if (hasPk) {
+        pkLabel.style.display = 'block';
+        pkLabel.textContent = `PK ${Number(sc.pkLucero || 0)} - ${Number(sc.pkOpp || 0)}`;
+      } else {
+        pkLabel.style.display = 'none';
+      }
+      renderHighlights_(m);
     }
 
-    function formatClock(sec) {
-      const total = Math.max(0, Number(sec || 0));
-      const m = Math.floor(total / 60);
-      const s = total % 60;
-      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-    }
-
-    function findPlayerById(players, id) {
-      if (!Array.isArray(players) || !id) return null;
-      return players.find((p) => String(p.playerId) === String(id)) || null;
-    }
-
-    function formatPlayerTag(player, fallbackText = '') {
+    function formatPlayerWithNumber_(player, fallbackText) {
       if (player) {
         const num = player.number !== undefined && player.number !== null && String(player.number).trim() !== ''
           ? `#${player.number} `
@@ -251,322 +949,241 @@
       return String(fallbackText || '').trim();
     }
 
-    /**
-     * ④ タイムラインの GOAL 表記・アシスト併記
-     * ⑤ アシスト単体行は非表示
-     * ⑥ 失点は「GOAL」表記・相手チーム名・赤バッジ
-     */
-    function renderTimeline(match) {
-      const listEl = document.getElementById('live-timeline-list');
-      const countEl = document.getElementById('timeline-count');
-      const rawEvents = Array.isArray(match?.events) ? match.events : [];
-      const players = Array.isArray(match?.players) ? match.players : [];
-      const oppName = match?.opponent || '相手チーム';
+    function renderTimeline_(m) {
+      const container = document.getElementById('timelineContainer');
+      const rawEvents = (m && Array.isArray(m.events)) ? m.events.slice() : [];
+      const players = (m && Array.isArray(m.players)) ? m.players : [];
+      const oppName = (m && m.opponent) || '対戦相手';
 
-      // ⑤ アシスト単体イベントはタイムライン行としては表示しない（GOAL行に併記）
-      const filteredEvents = rawEvents.filter((evt) => evt && evt.type !== 'ASSIST');
+      // ⑤ アシスト単体イベントはタイムライン行としては表示しない
+      const events = rawEvents.filter(ev => {
+        if (!ev) return false;
+        const t = String(ev.type || '').toLowerCase();
+        return t !== 'assist' && t.indexOf('アシスト') < 0;
+      });
 
-      countEl.textContent = `${filteredEvents.length}件`;
-
-      if (filteredEvents.length === 0) {
-        listEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-3">タイムライン記録はまだありません。</p>';
+      if (events.length === 0) {
+        container.innerHTML = '<div class="empty-state">まだ試合イベントはありません。</div>';
         return;
       }
 
-      listEl.innerHTML = '';
+      events.sort((a, b) => Number(b.minute || 0) - Number(a.minute || 0));
+      container.innerHTML = events.map(ev => {
+        const min = ev.minute !== undefined && ev.minute !== '' ? `${ev.minute}'` : '-';
+        const typeLower = String(ev.type || '').toLowerCase();
+        const isConceded = typeLower === 'conceded' || typeLower.indexOf('失点') >= 0;
+        const isOpp = isConceded ||
+                      String(ev.team || '').toLowerCase() === 'opp' ||
+                      String(ev.team || '').toLowerCase() === 'opponent' ||
+                      String(ev.side || '').toLowerCase() === 'away';
 
-      filteredEvents.forEach((evt) => {
-        const min = Number(evt.minute ?? 0);
-        const row = document.createElement('div');
-        row.className = 'flex items-center gap-2.5 bg-lucero-dark/90 border border-lucero-gold/25 rounded-lg px-3 py-2 text-xs sm:text-sm';
+        let tagCls = 'tag-sub';
+        let tagText = '記録';
+        let titleText = '';
+        let teamLabel = isOpp ? oppName : 'LUCERO KYOTO';
 
-        const minSpan = document.createElement('span');
-        minSpan.className = 'font-mono font-extrabold text-lucero-gold shrink-0 w-10';
-        minSpan.textContent = `${min}分`;
+        if (isConceded) {
+          // ⑥ 失点は「GOAL」表記・相手チーム名・赤バッジ
+          tagCls = 'tag-red';
+          tagText = 'GOAL';
+          titleText = oppName;
+          teamLabel = oppName;
+        } else if (typeLower.indexOf('goal') >= 0 || typeLower.indexOf('得点') >= 0) {
+          // ④ GOALのあとに背番号と選手名（アシストがある場合は併記）
+          tagCls = 'tag-goal';
+          tagText = 'GOAL';
 
-        const badge = document.createElement('span');
-        const mainText = document.createElement('span');
-        mainText.className = 'font-bold text-white truncate';
-
-        if (evt.type === 'GOAL') {
-          // ④ GOALのあとに背番号と選手名（必要ならアシストも）を表示
-          badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 shrink-0';
-          badge.textContent = '⚽ GOAL';
-
-          const scorerPlayer = findPlayerById(players, evt.playerId);
-          let scorerText = formatPlayerTag(scorerPlayer, '');
+          const scorerPlayer = ev.playerId
+            ? players.find(p => String(p.playerId) === String(ev.playerId))
+            : null;
+          let scorerText = formatPlayerWithNumber_(scorerPlayer, '');
 
           if (!scorerText) {
-            const rawLabel = String(evt.playerLabel || '');
-            // もし「（A: ...）」が含まれていればその前部分を抽出
+            const rawLabel = String(ev.playerLabel || ev.playerName || ev.name || '');
             const cleaned = rawLabel.replace(/（A:[^）]*）|\(A:[^)]*\)/g, '').trim();
-            scorerText = cleaned || 'オウンゴール';
+            scorerText = cleaned || '得点';
           }
 
           let assistText = '';
-          if (evt.assisterId) {
-            const assistPlayer = findPlayerById(players, evt.assisterId);
-            assistText = formatPlayerTag(assistPlayer, evt.assisterLabel || '');
-          } else if (evt.assisterLabel) {
-            assistText = String(evt.assisterLabel).trim();
+          if (ev.assisterId) {
+            const assistPlayer = players.find(p => String(p.playerId) === String(ev.assisterId));
+            assistText = formatPlayerWithNumber_(assistPlayer, ev.assisterLabel || ev.assistName || '');
+          } else if (ev.assisterLabel || ev.assistName) {
+            assistText = String(ev.assisterLabel || ev.assistName || '').trim();
           } else {
-            const matchA = String(evt.playerLabel || '').match(/[（(]A:\s*([^）)]+)[）)]/);
+            const matchA = String(ev.playerLabel || '').match(/[（(]A:\s*([^）)]+)[）)]/);
             if (matchA && matchA[1]) {
               assistText = matchA[1].trim();
             }
           }
 
-          mainText.textContent = assistText
+          titleText = assistText
             ? `${scorerText}（A: ${assistText}）`
             : scorerText;
-        } else if (evt.type === 'CONCEDED') {
-          // ⑥ 失点は「GOAL」表記、相手チーム名、右バッジを赤色
-          badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-extrabold bg-rose-600 text-white border border-rose-300/60 shrink-0';
-          badge.textContent = 'GOAL';
-          mainText.textContent = oppName;
-        } else if (evt.type === 'YELLOW') {
-          badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-extrabold bg-amber-300/20 text-amber-200 border border-amber-400/50 shrink-0';
-          badge.textContent = '🟨 黄';
-          mainText.textContent = evt.playerLabel || '';
-        } else if (evt.type === 'RED') {
-          badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-extrabold bg-rose-500/25 text-rose-200 border border-rose-400/60 shrink-0';
-          badge.textContent = '🟥 赤';
-          mainText.textContent = evt.playerLabel || '';
-        } else if (evt.type === 'EXPELLED') {
-          badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-extrabold bg-red-600/30 text-red-200 border border-red-500/60 shrink-0';
-          badge.textContent = '🟥 退場';
-          mainText.textContent = evt.playerLabel || '';
+        } else if (typeLower.indexOf('red') >= 0 || typeLower.indexOf('退場') >= 0) {
+          tagCls = 'tag-red';
+          tagText = 'RED';
+          const playerText = ev.playerLabel || ev.playerName || ev.name || '';
+          const detailText = ev.note || ev.detail || '';
+          titleText = [playerText, detailText].filter(Boolean).join(' — ') || tagText;
+        } else if (typeLower.indexOf('yellow') >= 0 || typeLower.indexOf('カード') >= 0 || typeLower.indexOf('警告') >= 0) {
+          tagCls = 'tag-card';
+          tagText = 'YELLOW';
+          const playerText = ev.playerLabel || ev.playerName || ev.name || '';
+          const detailText = ev.note || ev.detail || '';
+          titleText = [playerText, detailText].filter(Boolean).join(' — ') || tagText;
+        } else if (typeLower.indexOf('sub') >= 0 || typeLower.indexOf('交代') >= 0) {
+          tagCls = 'tag-sub';
+          tagText = 'SUB';
+          const playerText = ev.playerLabel || ev.playerName || ev.name || '';
+          const detailText = ev.note || ev.detail || '';
+          titleText = [playerText, detailText].filter(Boolean).join(' — ') || tagText;
         } else {
-          badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-700 text-slate-200 shrink-0';
-          badge.textContent = evt.type || '記録';
-          mainText.textContent = evt.playerLabel || '';
+          const playerText = ev.playerLabel || ev.playerName || ev.name || '';
+          const detailText = ev.note || ev.detail || '';
+          titleText = [playerText, detailText].filter(Boolean).join(' — ') || tagText;
         }
 
-        row.appendChild(minSpan);
-        row.appendChild(badge);
-        row.appendChild(mainText);
-        listEl.appendChild(row);
-      });
+        return `
+          <div class="event-row">
+            <div class="event-min ${isOpp ? 'opp' : ''}">${escapeHtml_(min)}</div>
+            <div class="event-main">
+              <div class="event-title">${escapeHtml_(titleText)}</div>
+              <div class="event-sub">${escapeHtml_(teamLabel)}</div>
+            </div>
+            <span class="event-tag ${tagCls}">${escapeHtml_(tagText)}</span>
+          </div>
+        `;
+      }).join('');
     }
 
-    /**
-     * ① 控え/帯同表記 → 控え表記
-     * ② 先発表記 → 出場中表記
-     * ③ 交代退場した選手は控え枠に入れ、表記を「交代」、色をオレンジ
-     */
-    function renderMembers(match) {
-      const activeEl = document.getElementById('live-active-members');
-      const benchEl = document.getElementById('live-bench-members');
-      const activeCountEl = document.getElementById('active-members-count');
-      const benchCountEl = document.getElementById('bench-members-count');
+    function renderPlayers_(m) {
+      const container = document.getElementById('playersContainer');
+      const players = (m && Array.isArray(m.players)) ? m.players : [];
+      if (players.length === 0) {
+        container.innerHTML = '<div class="empty-state">メンバーデータがまだありません。</div>';
+        return;
+      }
 
-      const players = Array.isArray(match?.players) ? match.players : [];
       const subbedOutIds = new Set(
-        (Array.isArray(match?.substitutions) ? match.substitutions : [])
-          .map((s) => String(s.outPlayerId || ''))
+        (Array.isArray(m && m.substitutions) ? m.substitutions : [])
+          .map(s => String((s && s.outPlayerId) || ''))
           .filter(Boolean)
       );
 
-      const activePlayers = players.filter((p) => Boolean(p.onPitch));
-      const benchPlayers = players.filter((p) => !Boolean(p.onPitch));
+      // ② 出場中（現在ピッチ上の選手）と ① 控え（それ以外）に分類
+      const activePlayers = players.filter(p => Boolean(p.onPitch));
+      const benchPlayers = players.filter(p => !Boolean(p.onPitch));
 
-      activeCountEl.textContent = `${activePlayers.length}名`;
-      benchCountEl.textContent = `${benchPlayers.length}名`;
+      function buildTableHtml(rows, isActiveSection) {
+        if (rows.length === 0) return '';
+        const bodyHtml = rows.map(p => {
+          const num = p.number !== undefined && p.number !== '' ? p.number : '-';
+          const name = p.name || '';
+          const mins = Number(
+            p.playedMinutes !== undefined ? p.playedMinutes
+              : (p.minutesPlayed !== undefined ? p.minutesPlayed
+                : (p.accumulatedMinutes !== undefined ? p.accumulatedMinutes : (p.minutes || 0)))
+          );
+          const g = Number(p.goals || 0);
+          const a = Number(p.assists || 0);
+          const yc = Number(p.yellowCards || p.yellow || 0);
+          const rc = Number(p.redCards || p.red || 0);
+          const cardsText = [yc > 0 ? `Y:${yc}` : '', rc > 0 ? `R:${rc}` : ''].filter(Boolean).join(' ') || '-';
 
-      // ①・② 出場中リスト（先発ではなく「出場中」表記）
-      if (activePlayers.length === 0) {
-        activeEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-3">出場中メンバーはいません。</p>';
-      } else {
-        activeEl.innerHTML = '';
-        activePlayers.forEach((p) => {
-          const item = document.createElement('div');
-          item.className = 'flex items-center justify-between gap-2 bg-lucero-dark/85 border border-emerald-500/35 rounded-lg px-3 py-2 text-xs sm:text-sm';
-          item.innerHTML = `
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="font-mono font-bold text-lucero-gold shrink-0">#${p.number ?? '-'}</span>
-              <span class="font-bold text-white truncate">${p.name || ''}</span>
-              <span class="text-[11px] font-mono text-amber-200/75 shrink-0">${p.pos || ''}</span>
-            </div>
-            <span class="px-2 py-0.5 rounded text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/45 shrink-0">出場中</span>
-          `;
-          activeEl.appendChild(item);
-        });
-      }
+          // ③ 交代退場した選手は控え枠に入れ、オレンジ色の「交代」バッジを表示
+          const isSubbedOut = !isActiveSection && (
+            String(p.group || '').toLowerCase() === 'subbed-out' ||
+            String(p.status || '').toLowerCase() === 'subbed-out' ||
+            subbedOutIds.has(String(p.playerId || ''))
+          );
 
-      // ①・③ 控えリスト（帯同表記は使わず「控え」、交代退場はオレンジ色で「交代」）
-      if (benchPlayers.length === 0) {
-        benchEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-3">控えメンバーはいません。</p>';
-      } else {
-        benchEl.innerHTML = '';
-        benchPlayers.forEach((p) => {
-          const isSubbedOut = p.group === 'subbed-out' || subbedOutIds.has(String(p.playerId));
-          const isExpelled = p.group === 'expelled';
-
-          const item = document.createElement('div');
-          let badgeHtml = '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-700/80 text-slate-200 border border-slate-500/50 shrink-0">控え</span>';
-          let borderCls = 'border-lucero-gold/25';
-
-          if (isSubbedOut) {
-            borderCls = 'border-orange-400/60 bg-orange-950/25';
-            badgeHtml = '<span class="px-2 py-0.5 rounded text-[11px] font-extrabold bg-orange-500/25 text-orange-300 border border-orange-400/60 shrink-0">交代</span>';
-          } else if (isExpelled) {
-            borderCls = 'border-red-500/50 bg-red-950/25';
-            badgeHtml = '<span class="px-2 py-0.5 rounded text-[11px] font-extrabold bg-red-500/25 text-red-300 border border-red-400/50 shrink-0">退場</span>';
+          let pillHtml = '<span class="role-pill bench">控え</span>';
+          if (isActiveSection) {
+            pillHtml = '<span class="role-pill">出場中</span>';
+          } else if (isSubbedOut) {
+            pillHtml = '<span class="role-pill sub-out">交代</span>';
           }
 
-          item.className = `flex items-center justify-between gap-2 bg-lucero-dark/85 border ${borderCls} rounded-lg px-3 py-2 text-xs sm:text-sm`;
-          item.innerHTML = `
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="font-mono font-bold text-lucero-gold shrink-0">#${p.number ?? '-'}</span>
-              <span class="font-bold text-white truncate">${p.name || ''}</span>
-            </div>
-            ${badgeHtml}
+          return `
+            <tr>
+              <td><strong>${escapeHtml_(num)}</strong></td>
+              <td>
+                ${escapeHtml_(name)}
+                ${pillHtml}
+              </td>
+              <td class="num">${mins}分</td>
+              <td class="num">${g > 0 ? `<strong>${g}</strong>` : 0}</td>
+              <td class="num">${a > 0 ? `<strong>${a}</strong>` : 0}</td>
+              <td class="num">${escapeHtml_(cardsText)}</td>
+            </tr>
           `;
-          benchEl.appendChild(item);
-        });
+        }).join('');
+        return `
+          <div class="player-table-wrap">
+            <table class="player-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>選手名</th>
+                  <th class="num">出場時間</th>
+                  <th class="num">G</th>
+                  <th class="num">A</th>
+                  <th class="num">カード</th>
+                </tr>
+              </thead>
+              <tbody>${bodyHtml}</tbody>
+            </table>
+          </div>
+        `;
       }
+
+      container.innerHTML =
+        (activePlayers.length ? `<div class="section-label">出場中 (${activePlayers.length})</div>${buildTableHtml(activePlayers, true)}` : '') +
+        (benchPlayers.length ? `<div class="section-label">控え (${benchPlayers.length})</div>${buildTableHtml(benchPlayers, false)}` : '');
     }
 
-    function renderSelectedMatch() {
-      const match = matchesCache.find((m) => m.matchId === selectedMatchId) || matchesCache[0] || null;
-      if (!match) {
-        document.getElementById('live-meta-tournament').textContent = '本日の表示対象試合はありません';
-        document.getElementById('live-stage-badge').textContent = '-';
-        document.getElementById('live-clock-text').textContent = '00:00';
-        document.getElementById('live-score-lucero').textContent = '0';
-        document.getElementById('live-score-opp').textContent = '0';
-        document.getElementById('live-opp-name').textContent = 'OPPONENT';
-        renderTimeline(null);
-        renderMembers(null);
-        return;
-      }
-
-      const sc = match.scores || {};
-      const h1L = Number(sc.h1Lucero ?? 0);
-      const h1O = Number(sc.h1Opp ?? 0);
-      const h2L = Number(sc.h2Lucero ?? 0);
-      const h2O = Number(sc.h2Opp ?? 0);
-      const etL = Number(sc.etLucero ?? 0);
-      const etO = Number(sc.etOpp ?? 0);
-      const pkL = Number(sc.pkLucero ?? 0);
-      const pkO = Number(sc.pkOpp ?? 0);
-
-      const showEt = match.tiebreakerChoice === 'ET' || etL > 0 || etO > 0;
-      const showPk = match.tiebreakerChoice === 'PK' || pkL > 0 || pkO > 0;
-
-      const totalL = match.scoreFor !== undefined ? Number(match.scoreFor) : (h1L + h2L + (showEt ? etL : 0));
-      const totalO = match.scoreAgainst !== undefined ? Number(match.scoreAgainst) : (h1O + h2O + (showEt ? etO : 0));
-
-      document.getElementById('live-meta-tournament').textContent =
-        `${match.teamCategory || ''} ${match.tournamentName || ''}`.trim() || '試合速報';
-      document.getElementById('live-stage-badge').textContent = formatStageLabel(match.flowStage);
-      document.getElementById('live-clock-text').textContent = formatClock(match.elapsedSeconds);
-
-      document.getElementById('live-score-lucero').textContent = String(totalL);
-      document.getElementById('live-score-opp').textContent = String(totalO);
-      document.getElementById('live-opp-name').textContent = match.opponent || 'OPPONENT';
-
-      document.getElementById('live-h1-score').textContent = `${h1L} - ${h1O}`;
-      document.getElementById('live-h2-score').textContent = `${h2L} - ${h2O}`;
-      document.getElementById('live-et-score').textContent = `${etL} - ${etO}`;
-      document.getElementById('live-pk-score').textContent = `${pkL} - ${pkO}`;
-
-      document.getElementById('live-et-wrap').classList.toggle('hidden', !showEt);
-      document.getElementById('live-pk-wrap').classList.toggle('hidden', !showPk);
-
-      document.getElementById('live-meta-sub').textContent =
-        `会場: ${match.venue || '-'} / システム: ${match.system || '-'}`;
-
-      const pill = document.getElementById('live-status-pill');
-      if (match.flowStage === 'FT') {
-        pill.textContent = '終了';
-        pill.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded bg-slate-700 text-slate-200 border border-slate-500 shrink-0';
-      } else {
-        pill.textContent = 'LIVE';
-        pill.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 shrink-0';
-      }
-
-      renderTimeline(match);
-      renderMembers(match);
-    }
-
-    function renderMatchChips() {
-      const container = document.getElementById('match-selector-chips');
-      const countLabel = document.getElementById('match-count-label');
-      countLabel.textContent = `${matchesCache.length}試合`;
-
-      if (matchesCache.length === 0) {
-        container.innerHTML = '<span class="text-xs text-slate-400">本日の表示対象試合はありません。</span>';
-        return;
-      }
-
-      container.innerHTML = '';
-      matchesCache.forEach((m) => {
-        const isSelected = m.matchId === selectedMatchId;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
-          isSelected
-            ? 'bg-lucero-gold text-lucero-dark border-lucero-goldBright shadow'
-            : 'bg-lucero-dark text-amber-100 border-lucero-gold/35 hover:border-lucero-gold'
-        }`;
-        const label = `${m.teamCategory || '試合'} vs ${m.opponent || '未定'} (${formatStageLabel(m.flowStage)})`;
-        btn.textContent = label;
-        btn.addEventListener('click', () => {
-          selectedMatchId = m.matchId;
-          renderMatchChips();
-          renderSelectedMatch();
-        });
-        container.appendChild(btn);
-      });
-    }
-
-    async function fetchLiveMatches(manual = false) {
-      let merged = getLocalMatches();
-
-      if (LIVE_GAS_URL) {
-        try {
-          const url = new URL(LIVE_GAS_URL);
-          url.searchParams.set('action', 'getLiveMatch');
-          const res = await fetch(url.toString(), { method: 'GET' });
-          if (res.ok) {
-            const json = await res.json();
-            const remoteList = json?.matches || json?.liveMatches || json?.data || (Array.isArray(json) ? json : []);
-            const arr = Array.isArray(remoteList) ? remoteList : (remoteList && remoteList.matchId ? [remoteList] : []);
-            if (arr.length > 0) {
-              const map = new Map();
-              merged.forEach((m) => { if (m && m.matchId) map.set(m.matchId, m); });
-              arr.forEach((m) => { if (m && m.matchId) map.set(m.matchId, m); });
-              merged = Array.from(map.values());
-            }
-          }
-        } catch (err) {
-          console.warn('getLiveMatch failed:', err);
-        }
-      }
-
-      matchesCache = merged.filter(isMatchVisibleToday);
-
-      if (!selectedMatchId && matchesCache.length > 0) {
-        selectedMatchId = matchesCache[0].matchId;
-      } else if (selectedMatchId && !matchesCache.some((m) => m.matchId === selectedMatchId)) {
-        selectedMatchId = matchesCache[0] ? matchesCache[0].matchId : '';
-      }
-
-      const nowStr = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      document.getElementById('last-updated-label').textContent = `更新: ${nowStr}`;
-
-      renderMatchChips();
-      renderSelectedMatch();
-      if (manual) {
-        renderAllStatusNote?.();
-      }
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      fetchLiveMatches(false);
-      pollTimerId = window.setInterval(() => fetchLiveMatches(false), 10000);
+    document.getElementById('tabTimelineBtn').addEventListener('click', () => {
+      state.activeTab = 'timeline';
+      document.getElementById('tabTimelineBtn').classList.add('active');
+      document.getElementById('tabPlayersBtn').classList.remove('active');
+      document.getElementById('panelTimeline').style.display = 'block';
+      document.getElementById('panelPlayers').style.display = 'none';
     });
+
+    document.getElementById('tabPlayersBtn').addEventListener('click', () => {
+      state.activeTab = 'players';
+      document.getElementById('tabPlayersBtn').classList.add('active');
+      document.getElementById('tabTimelineBtn').classList.remove('active');
+      document.getElementById('panelPlayers').style.display = 'block';
+      document.getElementById('panelTimeline').style.display = 'none';
+    });
+
+    document.getElementById('autoToggleBtn').addEventListener('click', () => {
+      state.autoRefresh = !state.autoRefresh;
+      const btn = document.getElementById('autoToggleBtn');
+      btn.textContent = `自動更新: ${state.autoRefresh ? 'ON' : 'OFF'}`;
+      btn.classList.toggle('active', state.autoRefresh);
+      restartPolling_();
+    });
+
+    document.getElementById('refreshNowBtn').addEventListener('click', () => {
+      pollLiveData();
+    });
+
+    function restartPolling_() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+      if (state.autoRefresh) {
+        state.timerId = setInterval(pollLiveData, POLL_INTERVAL_MS);
+      }
+    }
+
+    pollLiveData();
+    restartPolling_();
   </script>
 </body>
 </html>
+```[cite: 1]
